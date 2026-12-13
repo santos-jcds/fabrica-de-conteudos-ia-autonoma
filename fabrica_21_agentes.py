@@ -1,6 +1,4 @@
-import os
-import json
-import time
+import os, json, time
 from datetime import datetime
 import pandas as pd
 from crewai import Agent, Task, Crew, Process, LLM
@@ -17,25 +15,11 @@ PRIORIDADE = "HIGH (COMANDO SUPREMO DO CEO)" if PAUTA_CEO else "NORMAL (CICLO AU
 DATA_ATUAL = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
 groq_key = os.getenv("GROQ_API_KEY", "").strip()
-if gemini_key:
-llm = LLM(model="gemini/gemini-2.5-flash", api_key=gemini_key, temperature=0.4)
-elif groq_key:
-llm = LLM(model="groq/llama-3.3-70b-versatile", api_key=groq_key, temperature=0.4)
-else:
-raise ValueError("Nenhuma chave de LLM encontrada nos Secrets.")
-dominios_bloqueados = ["globo.com", "g1.globo", "uol.com.br", "folha.uol", "estadao.com.br", "cnnbrasil", "cnn.com", "bbc.com", "nytimes.com", "r7.com", "terra.com.br", "ig.com.br", "metropoles.com", "band.uol", "sbt.com.br", "recordtv", "elpais.com", "clarin.com", "infobae.com", "forbes.com"]
+llm = LLM(model="gemini/gemini-2.5-flash", api_key=gemini_key, temperature=0.4) if gemini_key else LLM(model="groq/llama-3.3-70b-versatile", api_key=groq_key, temperature=0.4)
+dominios_bloqueados = ("globo.com", "g1.globo", "uol.com.br", "folha.uol", "estadao.com.br", "cnnbrasil", "cnn.com", "bbc.com", "nytimes.com", "r7.com", "terra.com.br", "ig.com.br", "metropoles.com", "band.uol", "sbt.com.br", "recordtv", "elpais.com", "clarin.com", "infobae.com", "forbes.com")
 tema_pesquisa = PAUTA_CEO if PAUTA_CEO else f"Tendencias e ferramentas praticas em {NICHO_CEO} 2026"
-fontes_reais = []
-try:
-with DDGS() as ddgs:
-for item in ddgs.text(tema_pesquisa, max_results=16):
-url = item.get("href", "").lower()
-if not any(dom in url for dom in dominios_bloqueados):
-fontes_reais.append({"titulo": item.get("title", ""), "url": item.get("href", ""), "resumo": item.get("body", "")})
-if len(fontes_reais) >= 8:
-break
-except Exception as erro:
-fontes_reais.append({"titulo": "Aviso de busca", "url": "", "resumo": str(erro)})
+brutos = DDGS().text(tema_pesquisa, max_results=15)
+fontes_reais = [{"titulo": x.get("title", ""), "url": x.get("href", ""), "resumo": x.get("body", "")} for x in brutos if not any(d in x.get("href", "").lower() for d in dominios_bloqueados)][:8]
 ag1_ceo_op = Agent(role="Agente 1 - Diretor Executivo de Estrategia e Negocios (CEO Operacional)", goal="Definir prioridades de nicho, equilibrio entre idiomas (PT-BR, ES, EN) e obedecer prioridade HIGH quando houver pauta do CEO.", backstory="Lider estrategico subordinado diretamente ao CEO humano.", llm=llm, verbose=True)
 ag2_cpo = Agent(role="Agente 2 - Diretor de Retencao, Produto e Audiencia (CPO)", goal="Definir ganchos psicologicos de retencao e combinacao semanal entre videos curtos (16:9 e 9:16), medios (8-10 min) e longos (15-17 min).", backstory="Especialista em retencao de audiencia no YouTube, Instagram e Facebook.", llm=llm, verbose=True)
 ag3_coo = Agent(role="Agente 3 - Diretor de Qualidade, Risco e Eficiencia Tecnica (COO)", goal="Controlar orcamento gratuito (teto 65%-70%), NIVEL_MARCHA, trava anti-spam e compliance de marcacao de IA.", backstory="Guardiao da sustentabilidade financeira (custo R$ 0,00) e seguranca das Brand Accounts.", llm=llm, verbose=True)
@@ -55,21 +39,11 @@ tarefa_producao = Task(description="Celulas B, C, D, E e F (Agentes 7 a 21): est
 equipe = Crew(agents=[ag1_ceo_op, ag2_cpo, ag3_coo, ag4_auditor_a, ag5_minerador, ag6_seo_geo, ag7_a_9_roteiro, ag10_a_12_idiomas, ag13_a_15_midia, ag16_a_18_dist, ag19_a_21_bi], tasks=[tarefa_conselho, tarefa_inteligencia, tarefa_producao], process=Process.sequential, verbose=True)
 resultado_geral = equipe.kickoff()
 pacote_saida = {"data_execucao": DATA_ATUAL, "modo": MODO_EXECUCAO, "prioridade": PRIORIDADE, "nivel_marcha": NIVEL_MARCHA, "nicho": NICHO_CEO, "pauta_ceo": PAUTA_CEO or "Descoberta Autonoma 24/7", "idiomas": IDIOMAS_ALVO, "fontes_independentes": fontes_reais, "parecer_21_agentes": str(resultado_geral)}
-with open("saidas_json/pacote_ciclo_atual.json", "w", encoding="utf-8") as f:
-json.dump(pacote_saida, f, ensure_ascii=False, indent=2)
-linhas_relatorio = [
-{"Celula / Nivel": "Nivel 0 - Conselho (Agentes 1-3)", "Status": "Aprovado", "Entrega Principal": f"Marcha {NIVEL_MARCHA} | Prioridade: {PRIORIDADE}"},
-{"Celula / Nivel": "Fase A - Inteligencia & GEO (Agentes 4-6)", "Status": "Validado", "Entrega Principal": f"{len(fontes_reais)} fontes independentes filtradas (zero TV/portais)"},
-{"Celula / Nivel": "Fase B - Roteiro Modular (Agentes 7-9)", "Status": "Estruturado", "Entrega Principal": "Capitulos modulares + cast_list coerente"},
-{"Celula / Nivel": "Fase C - Transcriacao Cultural (Agentes 10-12)", "Status": "Adaptado", "Entrega Principal": f"Adaptacao nativa regionalizada ({IDIOMAS_ALVO})"},
-{"Celula / Nivel": "Fase D - Midia Hibrida & Cortes (Agentes 13-15)", "Status": "Programado", "Entrega Principal": "Mix Pixabay + FLUX + Cortes 16:9 e 9:16"},
-{"Celula / Nivel": "Fase E - SEO/GEO & Grade Social (Agentes 16-18)", "Status": "Blindado", "Entrega Principal": "Trava anti-canibalizacao de 8h + Selo IA obrigatorio"},
-{"Celula / Nivel": "Fase F - BI & Retroalimentacao (Agentes 19-21)", "Status": "Ativo", "Entrega Principal": "Monitoramento ajustado por idade da publicacao"}
-]
+open("saidas_json/pacote_ciclo_atual.json", "w", encoding="utf-8").write(json.dumps(pacote_saida, ensure_ascii=False, indent=2))
+linhas_relatorio = [{"Celula / Nivel": "Nivel 0 - Conselho (Agentes 1-3)", "Status": "Aprovado", "Entrega Principal": f"Marcha {NIVEL_MARCHA} | Prioridade: {PRIORIDADE}"}, {"Celula / Nivel": "Fase A - Inteligencia & GEO (Agentes 4-6)", "Status": "Validado", "Entrega Principal": f"{len(fontes_reais)} fontes independentes filtradas (zero TV/portais)"}, {"Celula / Nivel": "Fase B - Roteiro Modular (Agentes 7-9)", "Status": "Estruturado", "Entrega Principal": "Capitulos modulares + cast_list coerente"}, {"Celula / Nivel": "Fase C - Transcriacao Cultural (Agentes 10-12)", "Status": "Adaptado", "Entrega Principal": f"Adaptacao nativa regionalizada ({IDIOMAS_ALVO})"}, {"Celula / Nivel": "Fase D - Midia Hibrida & Cortes (Agentes 13-15)", "Status": "Programado", "Entrega Principal": "Mix Pixabay + FLUX + Cortes 16:9 e 9:16"}, {"Celula / Nivel": "Fase E - SEO/GEO & Grade Social (Agentes 16-18)", "Status": "Blindado", "Entrega Principal": "Trava anti-canibalizacao de 8h + Selo IA obrigatorio"}, {"Celula / Nivel": "Fase F - BI & Retroalimentacao (Agentes 19-21)", "Status": "Ativo", "Entrega Principal": "Monitoramento ajustado por idade da publicacao"}]
 df = pd.DataFrame(linhas_relatorio)
 df.to_excel("relatorios/Relatorio_Executivo_21_Agentes.xlsx", index=False)
 html_tabela = df.to_html(index=False, border=0)
 html_completo = f"Relatorio Executivobody{{font-family:Arial,sans-serif;padding:20px;}}table{{width:100%;border-collapse:collapse;}}th{{background:#1e293b;color:#fff;padding:10px;text-align:left;}}td{{padding:10px;border-bottom:1px solid #ddd;}}Relatorio Executivo - 21 AgentesData: {DATA_ATUAL} | Prioridade: {PRIORIDADE} | Marcha: {NIVEL_MARCHA}{html_tabela}"
-with open("relatorios/Relatorio_Executivo_21_Agentes.html", "w", encoding="utf-8") as f:
-f.write(html_completo)
+open("relatorios/Relatorio_Executivo_21_Agentes.html", "w", encoding="utf-8").write(html_completo)
 print("Ciclo dos 21 agentes concluido com sucesso!")
