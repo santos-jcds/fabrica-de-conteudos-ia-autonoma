@@ -31,6 +31,8 @@ on:
 jobs:
   executar-fabrica:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Baixar codigo do repositorio
         uses: actions/checkout@v4
@@ -55,10 +57,10 @@ jobs:
           IDIOMAS_ALVO: ${{ github.event.inputs.idiomas_alvo }}
           NIVEL_MARCHA: ${{ github.event.inputs.nivel_marcha || '1' }}
         run: python fabrica_21_agentes.py
-      - name: Salvar Relatorios Executivos (HTML + Excel) e JSONs
-        uses: actions/upload-artifact@v4
-        with:
-          name: Relatorios-e-Pacotes-Fabrica-IA
-          path: |
-            relatorios/
-            saidas_json/
+      - name: Salvar Relatorios Limpos (HTML + Excel) direto no Repositorio
+        run: |
+          git config user.name "Fabrica IA Autonoma"
+          git config user.email "bot@fabrica-ia.local"
+          git add relatorios/ saidas_json/
+          git commit -m "Relatorio Executivo 21 Agentes atualizado" || echo "Sem mudancas"
+          git push
