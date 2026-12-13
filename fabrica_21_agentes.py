@@ -15,7 +15,7 @@ PRIORIDADE = "HIGH (COMANDO SUPREMO DO CEO)" if PAUTA_CEO else "NORMAL (CICLO AU
 DATA_ATUAL = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
 groq_key = os.getenv("GROQ_API_KEY", "").strip()
-llm = LLM(model="gemini/gemini-2.5-flash", api_key=gemini_key, temperature=0.4) if gemini_key else LLM(model="groq/llama-3.3-70b-versatile", api_key=groq_key, temperature=0.4)
+llm = LLM(model="gemini/gemini-3.5-flash-lite", api_key=gemini_key, temperature=0.4) if gemini_key else LLM(model="groq/llama-3.3-70b-versatile", api_key=groq_key, temperature=0.4)
 dominios_bloqueados = ("globo.com", "g1.globo", "uol.com.br", "folha.uol", "estadao.com.br", "cnnbrasil", "cnn.com", "bbc.com", "nytimes.com", "r7.com", "terra.com.br", "ig.com.br", "metropoles.com", "band.uol", "sbt.com.br", "recordtv", "elpais.com", "clarin.com", "infobae.com", "forbes.com")
 tema_pesquisa = PAUTA_CEO if PAUTA_CEO else f"Tendencias e ferramentas praticas em {NICHO_CEO} 2026"
 brutos = DDGS().text(tema_pesquisa, max_results=15)
