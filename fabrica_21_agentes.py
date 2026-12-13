@@ -1,4 +1,4 @@
-import os, json, time
+import os, json, time, re
 from datetime import datetime
 import pandas as pd
 from crewai import Agent, Task, Crew, Process, LLM
@@ -9,56 +9,63 @@ MODO_EXECUCAO = os.getenv("MODO_EXECUCAO", "AUTONOMO_24_7")
 PAUTA_CEO = os.getenv("PAUTA_CEO", "").strip()
 NICHO_CEO = os.getenv("NICHO_CEO", "Tecnologia, Inteligencia Artificial e Produtividade").strip()
 IDIOMAS_ALVO = os.getenv("IDIOMAS_ALVO", "PT-BR, ES, EN").strip()
-FORMATO_ALVO = os.getenv("FORMATO_ALVO", "Video Longo (15-17 min) + Video Medio (8-10 min) + Cortes (16:9 e 9:16) + Blog SEO/GEO").strip()
 NIVEL_MARCHA = int(os.getenv("NIVEL_MARCHA", "1"))
 PRIORIDADE = "HIGH (COMANDO SUPREMO DO CEO)" if PAUTA_CEO else "NORMAL (CICLO AUTONOMO 24/7)"
 DATA_ATUAL = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
 groq_key = os.getenv("GROQ_API_KEY", "").strip()
-llm = LLM(model="gemini/gemini-3.5-flash-lite", api_key=gemini_key, temperature=0.4) if gemini_key else LLM(model="groq/llama-3.3-70b-versatile", api_key=groq_key, temperature=0.4)
-dominios_bloqueados = ("globo.com", "g1.globo", "uol.com.br", "folha.uol", "estadao.com.br", "cnnbrasil", "cnn.com", "bbc.com", "nytimes.com", "r7.com", "terra.com.br", "ig.com.br", "metropoles.com", "band.uol", "sbt.com.br", "recordtv", "elpais.com", "clarin.com", "infobae.com", "forbes.com")
-tema_pesquisa = PAUTA_CEO if PAUTA_CEO else f"Tendencias e ferramentas praticas em {NICHO_CEO} 2026"
-brutos = DDGS().text(tema_pesquisa, max_results=16)
-fontes_reais = [{"Fonte": x.get("title", ""), "Link": x.get("href", ""), "Dados Coletados": x.get("body", "")} for x in brutos if not any(d in x.get("href", "").lower() for d in dominios_bloqueados)][:8]
-ag1_ceo_op = Agent(role="Agente 1 - Diretor Executivo de Estrategia e Negocios (CEO Operacional)", goal="Definir prioridades de nicho, equilibrio entre idiomas (PT-BR, ES, EN) e obedecer prioridade HIGH quando houver pauta do CEO.", backstory="Lider estrategico subordinado diretamente ao CEO humano.", llm=llm, verbose=True)
-ag2_cpo = Agent(role="Agente 2 - Diretor de Retencao, Produto e Audiencia (CPO)", goal="Definir ganchos psicologicos de retencao e combinacao semanal entre videos curtos (16:9 e 9:16), medios (8-10 min) e longos (15-17 min).", backstory="Especialista em retencao de audiencia no YouTube, Instagram e Facebook.", llm=llm, verbose=True)
-ag3_coo = Agent(role="Agente 3 - Diretor de Qualidade, Risco e Eficiencia Tecnica (COO)", goal="Controlar orcamento gratuito (teto 65%-70%), NIVEL_MARCHA, trava anti-spam e compliance de marcacao de IA.", backstory="Guardiao da sustentabilidade financeira (custo R$ 0,00) e seguranca das Brand Accounts.", llm=llm, verbose=True)
-ag4_auditor_a = Agent(role="Agente 4 - Auditor de Pauta e Controller (Fase A)", goal="Validar viabilidade do tema, confirmar ausencia de TVs/grandes portais e controlar saldo de tokens.", backstory="Auditor rigoroso do Protocolo da Triade.", llm=llm, verbose=True)
-ag5_minerador = Agent(role="Agente 5 - Minerador de Dados Profundos (Fase A)", goal="Extrair fatos reais, metricas e angulos autenticos das fontes independentes coletadas.", backstory="Pesquisador investigativo focado em criadores independentes.", llm=llm, verbose=True)
-ag6_seo_geo = Agent(role="Agente 6 - Arquiteto de SEO, GEO e Previsao de Lancamento (Fase A)", goal="Mapear palavras-chave, perguntas Answer-First (GEO) e gerar Previsao Estatistica de Lancamento.", backstory="Especialista em ranqueamento no Google, YouTube e respostas por IA.", llm=llm, verbose=True)
-ag7_a_9_roteiro = Agent(role="Celula B (Agentes 7, 8 e 9) - Auditor de Continuidade, Diretor de Capitulo e Roteirista", goal="Estruturar roteiro modular detalhado (3-4 capitulos para longos 15-17 min; 2 capitulos para medios 8-10 min) com ficha de elenco (cast_list) coerente.", backstory="Triade narrativa que garante zero repeticao e ganchos fortes.", llm=llm, verbose=True)
-ag10_a_12_idiomas = Agent(role="Celula C (Agentes 10, 11 e 12) - Auditor Linguistico e Transcriadores Nativos ES e EN", goal="Realizar transcriacao cultural autentica para Espanhol e Ingles, sem traducao literal.", backstory="Triade multicultural que adapta o roteiro mantendo a alma nativa de cada idioma.", llm=llm, verbose=True)
-ag13_a_15_midia = Agent(role="Celula D (Agentes 13, 14 e 15) - Auditor de Sincronismo, Diretor de Arte Hibrido e Minerador de Cortes", goal="Definir mix hibrido (clipes reais Pixabay + imagens FLUX animadas) e selecionar 3-4 cortes virais (30-60s) em 16:9 e 9:16.", backstory="Triade audiovisual que garante zero tela estatica e coerencia voz/imagem.", llm=llm, verbose=True)
-ag16_a_18_dist = Agent(role="Celula E (Agentes 16, 17 e 18) - Auditor de Schemas, Redator SEO/GEO e Estrategista Social", goal="Gerar artigo Answer-First + JSON-LD e agendar publicacoes respeitando obrigatoriamente a TRAVA ANTI-CANIBALIZACAO de 8 horas entre video medio e longo.", backstory="Triade de distribuicao que blinda contra competicao de impressoes e exige marcacao de IA.", llm=llm, verbose=True)
-ag19_a_21_bi = Agent(role="Celula F (Agentes 19, 20 e 21) - Auditor de Metricas BI, Analista de Tracao e Estrategista de Retroalimentacao", goal="Avaliar desempenho ajustado pela idade da publicacao e retroalimentar o Conselho de Diretoria.", backstory="Triade de inteligencia de performance que fecha o ciclo de melhoria continua.", llm=llm, verbose=True)
-tarefa_conselho = Task(description=f"Data: {DATA_ATUAL}. Modo: {MODO_EXECUCAO}. Prioridade: {PRIORIDADE}. Marcha: {NIVEL_MARCHA}. Nicho: {NICHO_CEO}. Pauta CEO: {PAUTA_CEO or 'Autonoma'}. Idiomas: {IDIOMAS_ALVO}. Conselho (Agentes 1, 2 e 3): definam o tema concreto escolhido hoje para producao, o objetivo de retencao, o orcamento tecnico e confirmem a trava de 8 horas entre video medio e longo.", expected_output="Relatorio detalhado da decisao do Conselho com tema escolhido e estrategia.", agent=ag1_ceo_op)
+llm = LLM(model="gemini/gemini-3.5-flash-lite", api_key=gemini_key, temperature=0.3) if gemini_key else LLM(model="groq/llama-3.3-70b-versatile", api_key=groq_key, temperature=0.3)
+dominios_bloqueados = ("globo.com", "g1.globo", "uol.com.br", "folha.uol", "estadao.com.br", "cnnbrasil", "cnn.com", "bbc.com", "nytimes.com", "r7.com", "terra.com.br", "ig.com.br", "metropoles.com", "band.uol", "sbt.com.br", "recordtv", "elpais.com", "clarin.com", "infobae.com", "forbes.com", "espn", "fightingillini")
+palavras_obrigatorias = ("ia", "inteligencia artificial", "artificial intelligence", "ai", "automacao", "agentes", "produtividade", "tecnologia", "software", "ferramentas")
+tema_pesquisa = PAUTA_CEO if PAUTA_CEO else "ferramentas inteligencia artificial automacao produtividade 2026"
+brutos = DDGS().text(tema_pesquisa, region="br-pt", max_results=25)
+fontes_reais = [{"Fonte": x.get("title", ""), "Link": x.get("href", ""), "Resumo Coletado": x.get("body", "")} for x in brutos if not any(d in x.get("href", "").lower() for d in dominios_bloqueados) and any(p in (x.get("title", "") + " " + x.get("body", "")).lower() for p in palavras_obrigatorias)][:8]
+regra_stack = "REGRA ESTRITA: Nossa fabrica opera com custo R$ 0,00 usando APENAS Gemini 3.5 Flash Lite, Groq, Cloudflare Workers AI (FLUX), Pixabay, Edge-TTS, FFmpeg e Cloudflare Pages. NUNCA mencione GPT-4o, Claude ou creditos pagos."
+ag1_ceo_op = Agent(role="Agente 1 - Diretor Executivo de Estrategia (CEO Operacional)", goal=f"Definir tema concreto, idiomas ({IDIOMAS_ALVO}) e prioridade ({PRIORIDADE}). {regra_stack}", backstory="Diretor subordinado ao CEO humano.", llm=llm, verbose=True)
+ag2_cpo = Agent(role="Agente 2 - Diretor de Retencao e Produto (CPO)", goal=f"Definir ganchos de retencao para videos curtos (30-60s), medios (8-10 min) e longos (15-17 min). {regra_stack}", backstory="Especialista em retencao de audiencia.", llm=llm, verbose=True)
+ag3_coo = Agent(role="Agente 3 - Diretor de Qualidade e Risco (COO)", goal=f"Controlar Marcha {NIVEL_MARCHA}, cota gratuita (teto 65%-70%), selo de IA e trava de 8h entre video medio e longo. {regra_stack}", backstory="Guardiao da seguranca e custo zero.", llm=llm, verbose=True)
+ag6_seo_geo = Agent(role="Celula A (Agentes 4, 5 e 6) - Inteligencia, SEO/GEO e Previsao", goal=f"Extrair fatos reais das fontes fornecidas, definir palavras-chave, perguntas Answer-First (GEO) e Previsao Estatistica de Lancamento. {regra_stack}", backstory="Analistas de dados independentes.", llm=llm, verbose=True)
+ag7_a_9_roteiro = Agent(role="Celula B (Agentes 7, 8 e 9) - Roteiro Modular e Elenco", goal=f"Criar titulo de alto CTR, gancho de 30s, 4 capitulos (video longo 15-17 min), 2 capitulos (video medio 8-10 min) e ficha de elenco (cast_list). {regra_stack}", backstory="Roteiristas especialistas em retencao.", llm=llm, verbose=True)
+ag10_a_12_idiomas = Agent(role="Celula C (Agentes 10, 11 e 12) - Transcriacao Cultural ES e EN", goal=f"Adaptar culturalmente titulos e ganchos para Espanhol e Ingles ({IDIOMAS_ALVO}), sem traducao literal. {regra_stack}", backstory="Especialistas nativos em adaptacao cultural.", llm=llm, verbose=True)
+ag13_a_15_midia = Agent(role="Celula D (Agentes 13, 14 e 15) - Arte Hibrida e Cortes Virais", goal=f"Definir descritores visuais (50% Pixabay + 50% FLUX) e 3 cortes virais (30-60s) em 16:9 e 9:16. {regra_stack}", backstory="Diretores de arte e editores.", llm=llm, verbose=True)
+ag16_a_18_dist = Agent(role="Celula E (Agentes 16, 17 e 18) - SEO/GEO e Grade Social", goal=f"Escrever introducao Answer-First do artigo, grade horaria com trava minima de 8 horas entre video medio e longo e KPIs de BI (Agentes 19-21). {regra_stack}", backstory="Estrategistas de publicacao e BI.", llm=llm, verbose=True)
+t1 = Task(description=f"Data: {DATA_ATUAL}. Marcha: {NIVEL_MARCHA}. Nicho: {NICHO_CEO}. Pauta CEO: '{PAUTA_CEO or 'Autonoma'}'. Escrevam em topicos claros e objetivos (sem caracteres estranhos) a decisao do Conselho (Agentes 1-3): tema escolhido, metas de retencao, confirmacao do custo R$ 0,00 e da trava de 8 horas entre video medio e longo.", expected_output="Diretriz executiva limpa e objetiva do Conselho.", agent=ag1_ceo_op)
 time.sleep(6)
-tarefa_inteligencia = Task(description=f"Fontes reais coletadas: {json.dumps(fontes_reais, ensure_ascii=False)}. Celula A (Agentes 4, 5 e 6): listem os fatos reais extraidos dessas fontes, 5 palavras-chave principais, 3 perguntas diretas GEO (Answer-First) e a Previsao Estatistica de Lancamento (CTR esperado, retencao e tracao).", expected_output="Dossie completo com dados extraidos, SEO/GEO e Previsao Estatistica.", agent=ag6_seo_geo)
+t2 = Task(description=f"Baseado EXCLUSIVAMENTE nestas fontes reais coletadas hoje: {json.dumps(fontes_reais, ensure_ascii=False)}. Celula A (Agentes 4-6): listem os fatos reais encontrados, 5 palavras-chave, 3 perguntas GEO (Answer-First) e a Previsao Estatistica de Lancamento (CTR, retencao e tracao).", expected_output="Dossie real de inteligencia e previsao.", agent=ag6_seo_geo)
 time.sleep(6)
-tarefa_roteiro = Task(description="Celula B (Agentes 7, 8 e 9): escrevam o titulo principal, o gancho inicial de 30 segundos, a divisao completa dos 4 capitulos (para video longo 15-17 min) e os 2 capitulos (para video medio 8-10 min) com a ficha de elenco (cast_list).", expected_output="Roteiro modular completo estruturado por capitulos.", agent=ag7_a_9_roteiro)
+t3 = Task(description="Celula B (Agentes 7-9): criem o titulo principal, o gancho inicial de 30s, os 4 capitulos do video longo (15-17 min), os 2 capitulos do video medio (8-10 min) e o elenco (cast_list).", expected_output="Estrutura modular completa dos roteiros.", agent=ag7_a_9_roteiro)
 time.sleep(6)
-tarefa_idiomas_midia = Task(description="Celulas C e D (Agentes 10 a 15): entreguem os titulos e ganchos adaptados culturalmente para Espanhol (ES) e Ingles (EN), os 3 cortes virais selecionados (16:9 e 9:16) e os descritores visuais para Pixabay e FLUX.", expected_output="Entregavel completo de transcriacao cultural ES/EN, cortes virais e direcao de arte.", agent=ag10_a_12_idiomas)
+t4 = Task(description="Celulas C e D (Agentes 10-15): entreguem os titulos e ganchos adaptados culturalmente para Espanhol (ES) e Ingles (EN), os 3 cortes virais (16:9 e 9:16) e os prompts visuais para Pixabay e FLUX.", expected_output="Adaptacoes ES/EN, cortes virais e direcao visual.", agent=ag10_a_12_idiomas)
 time.sleep(6)
-tarefa_dist_bi = Task(description="Celulas E e F (Agentes 16 a 21): entreguem o resumo Answer-First do artigo de blog, a grade horaria exata respeitando a trava de 8h entre video medio e longo, a confirmacao do selo de conteudo sintetico/IA e os KPIs de monitoramento.", expected_output="Plano final de publicacao SEO/GEO, grade horaria blindada e metricas de BI.", agent=ag16_a_18_dist)
-equipe = Crew(agents=[ag1_ceo_op, ag2_cpo, ag3_coo, ag4_auditor_a, ag5_minerador, ag6_seo_geo, ag7_a_9_roteiro, ag10_a_12_idiomas, ag13_a_15_midia, ag16_a_18_dist, ag19_a_21_bi], tasks=[tarefa_conselho, tarefa_inteligencia, tarefa_roteiro, tarefa_idiomas_midia, tarefa_dist_bi], process=Process.sequential, verbose=True)
-resultado_geral = equipe.kickoff()
-linhas_entregas = [
-{"Departamento": "1. Conselho de Diretoria (Agentes 1-3)", "Conteudo Real Produzido": str(tarefa_conselho.output)},
-{"Departamento": "2. Celula A - Inteligencia & SEO/GEO (Agentes 4-6)", "Conteudo Real Produzido": str(tarefa_inteligencia.output)},
-{"Departamento": "3. Celula B - Roteiro Modular & Elenco (Agentes 7-9)", "Conteudo Real Produzido": str(tarefa_roteiro.output)},
-{"Departamento": "4. Celulas C e D - Idiomas ES/EN & Cortes (Agentes 10-15)", "Conteudo Real Produzido": str(tarefa_idiomas_midia.output)},
-{"Departamento": "5. Celulas E e F - Publicacao, Trava 8h & BI (Agentes 16-21)", "Conteudo Real Produzido": str(tarefa_dist_bi.output)}
+t5 = Task(description="Celulas E e F (Agentes 16-21): entreguem o bloco Answer-First do artigo de blog, a grade horaria respeitando a trava de 8h entre video medio e longo, o aviso de selo de IA e os KPIs de monitoramento.", expected_output="Plano de blog SEO/GEO, grade horaria e BI.", agent=ag16_a_18_dist)
+equipe = Crew(agents=[ag1_ceo_op, ag2_cpo, ag3_coo, ag6_seo_geo, ag7_a_9_roteiro, ag10_a_12_idiomas, ag13_a_15_midia, ag16_a_18_dist], tasks=[t1, t2, t3, t4, t5], process=Process.sequential, verbose=True)
+equipe.kickoff()
+def limpar_texto_excel(txt):
+return re.sub(r'[#*`]', '', str(txt)).replace('\n', '\n').strip()
+def formatar_texto_html(txt):
+t = str(txt).replace('\n', '\n').replace('&', '&').replace('<', '<').replace('>', '>')
+t = re.sub(r'**(.+?)**', r'\1', t)
+t = re.sub(r'^###\s*(.+)$', r'\1', t, flags=re.M)
+t = re.sub(r'^##\s*(.+)$', r'\1', t, flags=re.M)
+t = re.sub(r'^#\s*(.+)$', r'\1', t, flags=re.M)
+return t.replace('\n', '
+')
+linhas_excel = [
+{"Departamento": "1. Conselho de Diretoria (Agentes 1-3)", "Entrega Real": limpar_texto_excel(t1.output)},
+{"Departamento": "2. Celula A - Inteligencia & SEO/GEO (Agentes 4-6)", "Entrega Real": limpar_texto_excel(t2.output)},
+{"Departamento": "3. Celula B - Roteiro Modular & Elenco (Agentes 7-9)", "Entrega Real": limpar_texto_excel(t3.output)},
+{"Departamento": "4. Celulas C e D - Idiomas ES/EN & Cortes (Agentes 10-15)", "Entrega Real": limpar_texto_excel(t4.output)},
+{"Departamento": "5. Celulas E e F - Publicacao, Trava 8h & BI (Agentes 16-21)", "Entrega Real": limpar_texto_excel(t5.output)}
 ]
-df_entregas = pd.DataFrame(linhas_entregas)
+df_entregas = pd.DataFrame(linhas_excel)
 df_fontes = pd.DataFrame(fontes_reais)
 writer = pd.ExcelWriter("relatorios/Relatorio_Executivo_21_Agentes.xlsx", engine="openpyxl")
 df_entregas.to_excel(writer, sheet_name="Producao_21_Agentes", index=False)
 df_fontes.to_excel(writer, sheet_name="Fontes_Reais_Pesquisadas", index=False)
 writer.close()
-css_estilo = "body{font-family:Arial,sans-serif;background:#f8fafc;color:#0f172a;padding:24px;} h1,h2{color:#1e3a8a;} .cabecalho{background:#e2e8f0;padding:12px;border-radius:6px;margin-bottom:20px;} table{width:100%;border-collapse:collapse;background:#fff;margin-bottom:28px;} th{background:#1e293b;color:#fff;padding:12px;text-align:left;} td{padding:12px;border:1px solid #cbd5e1;vertical-align:top;white-space:pre-wrap;line-height:1.5;}"
-html_entregas = df_entregas.to_html(index=False, border=0)
-html_fontes = df_fontes.to_html(index=False, border=0)
-html_completo = f"Relatorio Completo - 21 Agentes{css_estilo}Relatorio Executivo Completo - Fabrica Autonoma (21 Agentes)Data/Hora: {DATA_ATUAL} | Prioridade: {PRIORIDADE} | Marcha: {NIVEL_MARCHA} | Nicho: {NICHO_CEO}1. Entregas Reais de Cada Celula (Agentes 1 a 21){html_entregas}2. Fontes Independentes Reais Coletadas na Internet (Zero TV/Portais){html_fontes}"
-open("relatorios/Relatorio_Executivo_21_Agentes.html", "w", encoding="utf-8").write(html_completo)
-open("saidas_json/pacote_ciclo_atual.json", "w", encoding="utf-8").write(json.dumps({"data": DATA_ATUAL, "fontes": fontes_reais, "entregas": linhas_entregas}, ensure_ascii=False, indent=2))
-print("Relatorios completos e reais gerados com sucesso!")
+lt, gt = chr(60), chr(62)
+linhas_html_entregas = "".join([f"{lt}tr{gt}{lt}td class='dep'{gt}{x['Departamento']}{lt}/td{gt}{lt}td{gt}{formatar_texto_html(x['Entrega Real'])}{lt}/td{gt}{lt}/tr{gt}" for x in linhas_excel])
+linhas_html_fontes = "".join([f"{lt}tr{gt}{lt}td{gt}{lt}strong{gt}{x['Fonte']}{lt}/strong{gt}{lt}br{gt}{lt}a href='{x['Link']}' target='_blank'{gt}{x['Link']}{lt}/a{gt}{lt}/td{gt}{lt}td{gt}{x['Resumo Coletado']}{lt}/td{gt}{lt}/tr{gt}" for x in fontes_reais])
+pagina_html = f"{lt}!DOCTYPE html{gt}{lt}html lang='pt-BR'{gt}{lt}head{gt}{lt}meta charset='UTF-8'{gt}{lt}title{gt}Relatorio Executivo - 21 Agentes{lt}/title{gt}{lt}style{gt}body{{font-family:'Segoe UI',Arial,sans-serif;background:#f1f5f9;color:#1e293b;padding:30px;line-height:1.6;}} .box{{max-width:1200px;margin:auto;background:#fff;padding:30px;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,0.08);}} h1{{color:#0f172a;border-bottom:3px solid #2563eb;padding-bottom:10px;}} h2{{color:#1e40af;margin-top:30px;}} h3{{color:#0f172a;margin:12px 0 4px 0;font-size:16px;}} .meta{{background:#eff6ff;border-left:4px solid #2563eb;padding:12px 16px;margin-bottom:24px;border-radius:4px;}} table{{width:100%;border-collapse:collapse;margin-top:12px;}} th{{background:#1e293b;color:#fff;padding:14px;text-align:left;font-size:14px;}} td{{padding:14px;border:1px solid #cbd5e1;vertical-align:top;font-size:14px;}} tr:nth-child(even){{background:#f8fafc;}} .dep{{width:24%;font-weight:bold;color:#1e3a8a;background:#f1f5f9;}}{lt}/style{gt}{lt}/head{gt}{lt}body{gt}{lt}div class='box'{gt}{lt}h1{gt}Relatorio Executivo - Fabrica Autonoma de Conteudo (21 Agentes){lt}/h1{gt}{lt}div class='meta'{gt}{lt}strong{gt}Data/Hora:{lt}/strong{gt} {DATA_ATUAL} | {lt}strong{gt}Prioridade:{lt}/strong{gt} {PRIORIDADE} | {lt}strong{gt}Marcha:{lt}/strong{gt} Marcha {NIVEL_MARCHA} | {lt}strong{gt}Nicho:{lt}/strong{gt} {NICHO_CEO}{lt}/div{gt}{lt}h2{gt}1. Entregas Reais por Departamento (Conselho e 6 Celulas){lt}/h2{gt}{lt}table{gt}{lt}tr{gt}{lt}th{gt}Departamento{lt}/th{gt}{lt}th{gt}Entrega Real Produzida{lt}/th{gt}{lt}/tr{gt}{linhas_html_entregas}{lt}/table{gt}{lt}h2{gt}2. Fontes Independentes Reais Coletadas na Internet (Zero TV/Portais){lt}/h2{gt}{lt}table{gt}{lt}tr{gt}{lt}th{gt}Fonte e Link Original{lt}/th{gt}{lt}th{gt}Resumo Extraido{lt}/th{gt}{lt}/tr{gt}{linhas_html_fontes}{lt}/table{gt}{lt}/div{gt}{lt}/body{gt}{lt}/html{gt}"
+open("relatorios/Relatorio_Executivo_21_Agentes.html", "w", encoding="utf-8").write(pagina_html)
+print("Relatorios limpos e reais gerados com sucesso!")
