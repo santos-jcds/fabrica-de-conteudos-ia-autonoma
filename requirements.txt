@@ -1,0 +1,10 @@
+crewai
+google-genai
+groq
+duckduckgo-search
+yt-dlp
+edge-tts
+pandas
+openpyxl
+requests
+beautifulsoup4
