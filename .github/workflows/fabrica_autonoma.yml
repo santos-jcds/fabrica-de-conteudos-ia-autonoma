@@ -1,4 +1,4 @@
-name: Fabrica Autonoma 24-7 (24 Agentes)
+﻿name: Fabrica Autonoma 24-7 (24 Agentes)
 on:
   schedule:
     - cron: '0 */6 * * *'
@@ -14,25 +14,11 @@ on:
         required: true
         default: 'Tecnologia, Inteligencia Artificial e Produtividade'
         type: string
-      idiomas_alvo:
-        description: 'Idiomas Alvo (PT-BR, ES, EN)'
-        required: true
-        default: 'PT-BR, ES, EN'
-        type: string
-      nivel_marcha:
-        description: 'Nivel de Marcha (1 = Aquecimento, 2 = Expansao, 3 = Plena)'
-        required: true
-        default: '1'
-        type: choice
-        options:
-          - '1'
-          - '2'
-          - '3'
+permissions:
+  contents: write
 jobs:
   executar-fabrica:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
       - name: Baixar codigo do repositorio
         uses: actions/checkout@v4
@@ -42,25 +28,22 @@ jobs:
           python-version: '3.12'
       - name: Instalar dependencias da Fabrica
         run: |
-          python -m pip install --upgrade pip
+          pip install --upgrade pip
           pip install -r requirements.txt
       - name: Executar Conselho e 7 Celulas (24 Agentes)
         env:
+          PAUTA_CEO: ${{ github.event.inputs.pauta_ceo }}
+          NICHO_CEO: ${{ github.event.inputs.nicho_ceo }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
-          MODO_EXECUCAO: ${{ github.event_name == 'workflow_dispatch' && 'COMANDO_SUPREMO_CEO' || 'AUTONOMO_24_7' }}
-          PAUTA_CEO: ${{ github.event.inputs.pauta_ceo }}
-          NICHO_CEO: ${{ github.event.inputs.nicho_ceo }}
-          IDIOMAS_ALVO: ${{ github.event.inputs.idiomas_alvo }}
-          NIVEL_MARCHA: ${{ github.event.inputs.nivel_marcha || '1' }}
-        run: python fabrica_21_agentes.py
+        run: python fabrica_24_agentes.py
       - name: Salvar Relatorios Limpos (HTML + Excel) direto no Repositorio
         run: |
-          git config user.name "Fabrica IA Autonoma"
-          git config user.email "bot@fabrica-ia.local"
-          git add relatorios/ saidas_json/
-          git commit -m "Relatorio Executivo 24 Agentes atualizado" || echo "Sem mudancas"
+          git config --local user.email "fabrica-ia@autonoma.local"
+          git config --local user.name "Fabrica 24 Agentes"
+          git add relatorios/
+          git commit -m "Relatorio Executivo Automatico (24 Agentes)" || exit 0
           git push
