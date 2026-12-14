@@ -1,4 +1,4 @@
-name: Fabrica Autonoma 24-7 (21 Agentes)
+name: Fabrica Autonoma 24-7 (24 Agentes)
 on:
   schedule:
     - cron: '0 */6 * * *'
