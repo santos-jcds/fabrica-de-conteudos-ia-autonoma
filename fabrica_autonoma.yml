@@ -1,0 +1,55 @@
+name: Fabrica Autonoma 24-7 (24 Agentes)
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      pauta_ceo:
+        description: 'Pauta Urgente do CEO (deixe vazio para ciclo autonomo 24/7)'
+        required: false
+        default: ''
+        type: string
+      nicho_ceo:
+        description: 'Nicho de Atuacao (em Portugues)'
+        required: true
+        default: 'Tecnologia, Inteligencia Artificial e Produtividade'
+        type: string
+      mercados_ceo:
+        description: 'Paises ou Regioes de Pesquisa em Portugues (deixe vazio para Radar Global Amplo)'
+        required: false
+        default: ''
+        type: string
+permissions:
+  contents: write
+jobs:
+  executar-fabrica:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar codigo do repositorio
+        uses: actions/checkout@v4
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Instalar dependencias da Fabrica
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Executar Conselho e 7 Celulas (24 Agentes)
+        env:
+          PAUTA_CEO: ${{ github.event.inputs.pauta_ceo }}
+          NICHO_CEO: ${{ github.event.inputs.nicho_ceo }}
+          MERCADOS_CEO: ${{ github.event.inputs.mercados_ceo }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+        run: python fabrica_24_agentes.py
+      - name: Salvar Relatorios Limpos (HTML + Excel) direto no Repositorio
+        run: |
+          git config --local user.email "fabrica-ia@autonoma.local"
+          git config --local user.name "Fabrica 24 Agentes"
+          git add relatorios/
+          git commit -m "Relatorio Executivo Automatico (24 Agentes)" || exit 0
+          git push
