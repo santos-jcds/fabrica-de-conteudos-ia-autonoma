@@ -1,4 +1,4 @@
-﻿name: Fabrica Autonoma 24-7 (24 Agentes)
+name: Fabrica Autonoma 24-7 (24 Agentes)
 on:
   schedule:
     - cron: '0 */6 * * *'
@@ -10,9 +10,14 @@ on:
         default: ''
         type: string
       nicho_ceo:
-        description: 'Nicho de Atuacao'
+        description: 'Nicho de Atuacao (em Portugues)'
         required: true
         default: 'Tecnologia, Inteligencia Artificial e Produtividade'
+        type: string
+      mercados_ceo:
+        description: 'Paises ou Regioes de Pesquisa em Portugues (deixe vazio para Radar Global Amplo)'
+        required: false
+        default: ''
         type: string
 permissions:
   contents: write
@@ -34,6 +39,7 @@ jobs:
         env:
           PAUTA_CEO: ${{ github.event.inputs.pauta_ceo }}
           NICHO_CEO: ${{ github.event.inputs.nicho_ceo }}
+          MERCADOS_CEO: ${{ github.event.inputs.mercados_ceo }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
