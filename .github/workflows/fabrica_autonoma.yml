@@ -44,7 +44,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-      - name: Executar Conselho e 6 Celulas (21 Agentes)
+      - name: Executar Conselho e 7 Celulas (24 Agentes)
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -62,5 +62,5 @@ jobs:
           git config user.name "Fabrica IA Autonoma"
           git config user.email "bot@fabrica-ia.local"
           git add relatorios/ saidas_json/
-          git commit -m "Relatorio Executivo 21 Agentes atualizado" || echo "Sem mudancas"
+          git commit -m "Relatorio Executivo 24 Agentes atualizado" || echo "Sem mudancas"
           git push
