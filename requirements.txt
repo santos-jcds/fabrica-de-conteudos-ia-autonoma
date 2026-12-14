@@ -1,10 +1,8 @@
-crewai
 google-genai
 groq
-duckduckgo-search
 yt-dlp
+crawl4ai
 edge-tts
 pandas
 openpyxl
 requests
-beautifulsoup4
