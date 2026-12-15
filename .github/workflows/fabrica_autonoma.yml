@@ -50,6 +50,7 @@ jobs:
         run: |
           git config --local user.email "fabrica-ia@autonoma.local"
           git config --local user.name "Fabrica 24 Agentes"
-          git add relatorios/
+          git pull --rebase origin main || true
+          git add -f relatorios/*
           git commit -m "Relatorio Executivo Automatico (24 Agentes)" || exit 0
           git push
