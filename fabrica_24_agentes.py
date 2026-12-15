@@ -1,9 +1,7 @@
-import os, json, time, subprocess, asyncio
+import os, json, time, subprocess, asyncio, requests
 from datetime import datetime, timezone, timedelta
 import pandas as pd
 import edge_tts
-from google import genai
-from groq import Groq
 
 BLOQUEADOS = ["globo", "g1", "uol", "folha", "estadao", "cnn", "bbc", "nytimes", "r7", "terra", "metropoles", "band", "sbt", "record", "el pais", "clarin", "infobae", "forbes", "espn", "jovem pan"]
 
@@ -21,35 +19,43 @@ def celula_g_scan():
     return logs
 
 def chamar_llm(prompt):
-    time.sleep(4)
+    time.sleep(3)
     gk, qk = os.getenv("GEMINI_API_KEY", "").strip(), os.getenv("GROQ_API_KEY", "").strip()
-    erros = list()
     if gk:
-        for mod in ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-flash-latest"]:
+        for mod in ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"]:
             try:
-                r = genai.Client(api_key=gk).models.generate_content(model=mod, contents=prompt)
-                if r and r.text:
-                    return r.text.strip(), f"Google {mod}"
-            except Exception as e:
-                erros.append(f"Gemini({mod}): {str(e)[:60]}")
+                u = f"https://googleapis.com{mod}:generateContent?key={gk}"
+                r = requests.post(u, json={"contents": [{"parts": [{"text": prompt}]}]}, timeout=40)
+                if r.status_code == 200:
+                    txt = r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+                    if txt:
+                        return txt, f"Google {mod}"
+            except Exception:
+                pass
     if qk:
-        for mod in ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"]:
-            try:
-                c = Groq(api_key=qk).chat.completions.create(messages=[{"role": "user", "content": prompt}], model=mod)
-                return c.choices[0].message.content.strip(), f"Groq {mod}"
-            except Exception as e:
-                erros.append(f"Groq({mod}): {str(e)[:60]}")
-    return f"Diagnostico API: {' | '.join(erros)}", "Falha API"
+        try:
+            hdr = {"Authorization": f"Bearer {qk}", "Content-Type": "application/json"}
+            rm = requests.get("https://groq.com", headers=hdr, timeout=20)
+            ativos = [m["id"] for m in rm.json().get("data", []) if "whisper" not in m["id"] and "guard" not in m["id"] and "tts" not in m["id"]]
+            for mod in ativos[:4]:
+                rc = requests.post("https://groq.com", headers=hdr, json={"model": mod, "messages": [{"role": "user", "content": prompt}]}, timeout=40)
+                if rc.status_code == 200:
+                    txt = rc.json()["choices"][0]["message"]["content"].strip()
+                    if txt:
+                        return txt, f"Groq {mod}"
+        except Exception as e:
+            return f"Diagnostico API: {str(e)[:90]}", "Falha API"
+    return "Diagnostico API: Verifique as chaves GEMINI_API_KEY e GROQ_API_KEY.", "Falha API"
 
 def fmt_num(val):
     return f"{int(val):,}".replace(",", ".") if isinstance(val, (int, float)) else "N/D"
 
 def extrair_videos_completos(termo, rotulo, plat="YouTube", lim=10):
     itens = list()
-    pref = "ytsearch15:" if plat == "YouTube" else f"ytsearch10:{plat.lower()} "
-    cmd = ["yt-dlp", "--dump-json", "--no-playlist", "--no-warnings", "--ignore-errors", f"{pref}{termo}"]
+    pref = "ytsearch18:" if plat == "YouTube" else f"ytsearch10:{plat.lower()} "
+    cmd = ["yt-dlp", "--dump-json", "--flat-playlist", "--no-warnings", f"{pref}{termo}"]
     try:
-        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=110)
+        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
         for linha in proc.stdout.splitlines():
             if not linha.strip() or not linha.startswith("{"):
                 continue
@@ -58,7 +64,7 @@ def extrair_videos_completos(termo, rotulo, plat="YouTube", lim=10):
             if any(b in canal.lower() for b in BLOQUEADOS):
                 continue
             vid = d.get("id", "")
-            u_vid = d.get("webpage_url") or (f"https://youtube.com{vid}" if vid else "")
+            u_vid = d.get("url") or (f"https://youtube.com{vid}" if vid else "")
             u_can = d.get("channel_url") or d.get("uploader_url") or "Perfil no vídeo"
             itens.append({
                 "Mercado": rotulo, "Plataforma": plat, "Título Original": d.get("title", ""),
