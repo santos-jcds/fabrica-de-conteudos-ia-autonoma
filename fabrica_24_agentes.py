@@ -21,51 +21,52 @@ def celula_g_scan():
     return logs
 
 def chamar_llm(prompt):
-    time.sleep(6)
-    gk, qk = os.getenv("GEMINI_API_KEY", ""), os.getenv("GROQ_API_KEY", "")
+    time.sleep(4)
+    gk, qk = os.getenv("GEMINI_API_KEY", "").strip(), os.getenv("GROQ_API_KEY", "").strip()
+    erros = list()
     if gk:
-        for mod in ["gemini-2.5-flash", "gemini-2.0-flash"]:
+        for mod in ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-flash-latest"]:
             try:
                 r = genai.Client(api_key=gk).models.generate_content(model=mod, contents=prompt)
                 if r and r.text:
                     return r.text.strip(), f"Google {mod}"
             except Exception as e:
-                print(f"Aviso Gemini ({mod}): {str(e)[:70]}")
+                erros.append(f"Gemini({mod}): {str(e)[:60]}")
     if qk:
-        try:
-            c = Groq(api_key=qk).chat.completions.create(messages=[{"role": "user", "content": prompt}], model="llama-3.3-70b-versatile")
-            return c.choices[0].message.content.strip(), "Groq Llama 3.3 70B"
-        except Exception as e:
-            print(f"Aviso Groq: {str(e)[:70]}")
-    return "Erro nas APIs de IA — verifique chaves.", "Falha API"
+        for mod in ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"]:
+            try:
+                c = Groq(api_key=qk).chat.completions.create(messages=[{"role": "user", "content": prompt}], model=mod)
+                return c.choices[0].message.content.strip(), f"Groq {mod}"
+            except Exception as e:
+                erros.append(f"Groq({mod}): {str(e)[:60]}")
+    return f"Diagnostico API: {' | '.join(erros)}", "Falha API"
 
-def extrair_redes(termo, rotulo, plat="YouTube", lim=2):
+def fmt_num(val):
+    return f"{int(val):,}".replace(",", ".") if isinstance(val, (int, float)) else "N/D"
+
+def extrair_videos_completos(termo, rotulo, plat="YouTube", lim=10):
     itens = list()
-    pref = "ytsearch8:" if plat == "YouTube" else f"ytsearch6:{plat.lower()} "
-    cmd = ["yt-dlp", "--dump-json", "--flat-playlist", "--no-warnings", f"{pref}{termo}"]
+    pref = "ytsearch15:" if plat == "YouTube" else f"ytsearch10:{plat.lower()} "
+    cmd = ["yt-dlp", "--dump-json", "--no-playlist", "--no-warnings", "--ignore-errors", f"{pref}{termo}"]
     try:
-        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=55)
+        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=110)
         for linha in proc.stdout.splitlines():
-            if not linha.strip():
+            if not linha.strip() or not linha.startswith("{"):
                 continue
             d = json.loads(linha)
             canal = str(d.get("uploader") or d.get("channel") or "Criador Independente")
             if any(b in canal.lower() for b in BLOQUEADOS):
                 continue
-            v = d.get("view_count")
-            lk = d.get("like_count")
-            rp = d.get("repost_count")
-            v_fmt = f"{int(v):,}".replace(",", ".") if isinstance(v, (int, float)) else "Restrito"
-            lk_fmt = f"{int(lk):,}".replace(",", ".") if isinstance(lk, (int, float)) else "N/D"
-            rp_fmt = f"{int(rp):,}".replace(",", ".") if isinstance(rp, (int, float)) else "Não exposto pela rede"
-            eng = f"{(lk / v) * 100:.2f}% (Proxy Retenção)" if isinstance(v, (int, float)) and v > 0 and isinstance(lk, (int, float)) else "Retenção privada"
             vid = d.get("id", "")
-            u_vid = d.get("url") or (f"https://youtube.com{vid}" if vid else "")
+            u_vid = d.get("webpage_url") or (f"https://youtube.com{vid}" if vid else "")
             u_can = d.get("channel_url") or d.get("uploader_url") or "Perfil no vídeo"
             itens.append({
                 "Mercado": rotulo, "Plataforma": plat, "Título Original": d.get("title", ""),
-                "Canal Independente": canal, "Link do Canal": u_can, "Link do Vídeo": u_vid,
-                "Visualizações": v_fmt, "Compartilhamentos": rp_fmt, "Curtidas / Retenção": f"{lk_fmt} | {eng}"
+                "Título Traduzido (PT-BR)": "", "Canal Independente": canal,
+                "Link do Canal": u_can, "Link do Vídeo": u_vid,
+                "Visualizações Reais": fmt_num(d.get("view_count")),
+                "Curtidas Reais": fmt_num(d.get("like_count")),
+                "Comentários Reais": fmt_num(d.get("comment_count"))
             })
             if len(itens) >= lim:
                 break
@@ -73,21 +74,24 @@ def extrair_redes(termo, rotulo, plat="YouTube", lim=2):
         print(f"Aviso extração ({rotulo}): {str(e)[:70]}")
     return itens
 
-def radar_global(nicho, merc_pt):
-    if merc_pt:
-        resp, _ = chamar_llm(f"Converta o nicho '{nicho}' e os países '{merc_pt}' em 2 buscas virais. Formato: RotuloPT | TermoBusca. Sem asteriscos.")
-        cons = [(l.split("|")[0].strip(), l.split("|")[1].strip()) for l in resp.splitlines() if "|" in l] or [(merc_pt, f"{nicho} {merc_pt} viral")]
-    else:
-        cons = [
-            ("América do Norte / EN", f"{nicho} viral breakthrough 2026"),
-            ("Europa & Ásia / Global", f"{nicho} innovation viral Korea Japan Europe"),
-            ("Mercado Hispânico / ES", f"{nicho} tendencia viral"),
-            ("Brasil / PT-BR", f"{nicho} novidade viral passo a passo")
-        ]
+def radar_global(nicho_pt, merc_pt):
+    resp_q, _ = chamar_llm(
+        f"Converta o tema '{nicho_pt}' (mercados: '{merc_pt or 'EUA, Europa/Asia, Hispanico, Brasil'}') em exatamente 4 termos de busca fiéis AO TEMA.\n"
+        "Formato obrigatório por linha: RotuloEmPortugues | TermoDeBuscaFielAoTema. Sem asteriscos."
+    )
+    cons = [(l.split("|")[0].strip(), l.split("|")[1].strip()) for l in resp_q.splitlines() if "|" in l]
+    if not cons:
+        cons = [("Global / EN", nicho_pt), ("Hispânico / ES", nicho_pt), ("Brasil / PT-BR", nicho_pt)]
     todos = list()
-    for rot, t in cons:
-        todos.extend(extrair_redes(t, rot, "YouTube", 2))
-        todos.extend(extrair_redes(t, rot, "TikTok / Reels", 1))
+    for rot, t in cons[:4]:
+        todos.extend(extrair_videos_completos(t, rot, "YouTube", 8))
+        todos.extend(extrair_videos_completos(t, rot, "TikTok / Instagram / Facebook", 3))
+    if todos:
+        titulos = "\n".join([f"{i}: {v['Título Original']}" for i, v in enumerate(todos)])
+        trad, _ = chamar_llm(f"Traduza cada linha abaixo para Português do Brasil mantendo o número inicial (ex: 0: Titulo traduzido). Sem asteriscos:\n{titulos}")
+        mapa = {l.split(":")[0].strip(): l.split(":", 1)[1].strip() for l in trad.splitlines() if ":" in l}
+        for i, v in enumerate(todos):
+            v["Título Traduzido (PT-BR)"] = mapa.get(str(i), v["Título Original"])
     return todos
 
 async def gerar_voz(txt, path):
@@ -96,7 +100,7 @@ async def gerar_voz(txt, path):
 def main():
     os.makedirs("relatorios", exist_ok=True)
     os.makedirs("saida_midia", exist_ok=True)
-    nicho = os.getenv("NICHO_CEO", "").strip() or "Tecnologia, Inteligência Artificial e Produtividade"
+    nicho = os.getenv("NICHO_CEO", "").strip() or "Tendências Virais Globais"
     pauta = os.getenv("PAUTA_CEO", "").strip()
     merc = os.getenv("MERCADOS_CEO", "").strip()
     escopo = merc or "Global Amplo (Américas, Europa, Ásia e Brasil)"
@@ -104,16 +108,16 @@ def main():
 
     scan = celula_g_scan()
     vids = radar_global(pauta or nicho, merc)
-    resumo = "\n".join([f"- [{v['Mercado']}|{v['Plataforma']}] {v['Canal Independente']} ({v['Visualizações']} views): {v['Título Original']}" for v in vids]) or "Sem vídeos."
+    resumo = "\n".join([f"- [{v['Mercado']}|{v['Plataforma']}] {v['Canal Independente']} ({v['Visualizações Reais']} views, {v['Curtidas Reais']} likes, {v['Comentários Reais']} coment.): {v['Título Traduzido (PT-BR)']}" for v in vids[:15]]) or "Sem vídeos."
 
     prompt = (
-        f"Você é o Conselho (Agentes 1-3), Célula A (4-6) e Célula H — Inteligência Estratégica, Algoritmos & TV 2027 (Agentes 25-27).\n"
-        f"Nicho: {nicho} | Escopo: {escopo} | Pauta: {pauta or 'Melhor tendência'}.\n"
-        f"Vídeos reais:\n{resumo}\n\n"
+        f"Conselho (1-3), Célula A (4-6) e Célula H — Estratégia & TV 2027 (25-27).\n"
+        f"Nicho EXATO: {nicho} | Escopo: {escopo} | Pauta: {pauta or nicho}.\n"
+        f"Amostra dos vídeos reais captados:\n{resumo}\n\n"
         "Responda APENAS em Português do Brasil (PT-BR), sem asteriscos, em 5 blocos separados por '|||':\n"
-        "1: Tradução em PT-BR dos títulos captados e análise detalhada de por que viralizaram lá fora (120 palavras).\n"
-        "2: Parecer da Célula H (25-27) + Conselho (1-3): Pergunta central do Outlier, Programa/Temporada de TV (15-25 min com abertura, fim claro e chamada falada), Vídeo Médio (8-10 min, trava 8h) e 3 Cortes (130 palavras).\n"
-        "3: Embalagem Teste A/B e 4 Torneiras (Agente 27): 3 ideias de Thumbnail (máx 5 palavras legíveis da TV ao sofá), Título Duplo (Contradição + Pergunta GEO) e oferta afiliado/produto (90 palavras).\n"
+        "1: Análise detalhada dos vídeos captados e por que estão viralizando (120 palavras).\n"
+        "2: Parecer Célula H (25-27) + Conselho (1-3): Pergunta central do Outlier, Programa/Temporada de TV (15-25 min), Vídeo Médio (8-10 min, trava 8h) e 3 Cortes (130 palavras).\n"
+        "3: Embalagem Teste A/B e 4 Torneiras (Agente 27): 3 Thumbnails (máx 5 palavras legíveis da TV ao sofá), Título Duplo e oferta afiliado/produto (90 palavras).\n"
         "4: 6 palavras-chave SEO e 3 perguntas diretas GEO Answer-First (70 palavras).\n"
         "5: Gancho de abertura magnético de 55 palavras em PT-BR."
     )
@@ -153,20 +157,20 @@ def main():
 
     agora = hora_brasilia()
     t1, t2, t3 = df1.to_html(index=False, border=0), df2.to_html(index=False, border=0), df3.to_html(index=False, border=0)
-    css = "body{font-family:Arial;margin:25px;background:#f1f5f9}.c{max-width:1300px;margin:auto;background:#fff;padding:25px;border-radius:8px}h1,h2{color:#1e3a8a}table{width:100%;border-collapse:collapse;margin:12px 0}th,td{border:1px solid #cbd5e1;padding:10px;text-align:left;font-size:13px}th{background:#1e3a8a;color:#fff}"
+    css = "body{font-family:Arial;margin:25px;background:#f1f5f9}.c{max-width:1400px;margin:auto;background:#fff;padding:25px;border-radius:8px}h1,h2{color:#1e3a8a}table{width:100%;border-collapse:collapse;margin:12px 0}th,td{border:1px solid #cbd5e1;padding:9px;text-align:left;font-size:13px}th{background:#1e3a8a;color:#fff}"
     doc = "".join([
         chr(60)+"!DOCTYPE html"+chr(62)+chr(60)+"html lang='pt-BR'"+chr(62)+chr(60)+"head"+chr(62)+chr(60)+"meta charset='UTF-8'"+chr(62),
         chr(60)+"style"+chr(62)+css+chr(60)+"/style"+chr(62)+chr(60)+"/head"+chr(62)+chr(60)+"body"+chr(62)+chr(60)+"div class='c'"+chr(62),
-        chr(60)+"h1"+chr(62)+"Relatório Executivo — Fábrica Autônoma (27 Agentes / 9 Tríades)"+chr(60)+"/h1"+chr(62),
+        chr(60)+"h1"+chr(62)+f"Relatório Executivo — Fábrica Autônoma (27 Agentes) | {len(vids)} Vídeos Analisados"+chr(60)+"/h1"+chr(62),
         chr(60)+"p"+chr(62)+f"Data/Hora (Brasília): {agora} | Modo: {modo} | Nicho: {nicho} | Radar: {escopo}"+chr(60)+"/p"+chr(62),
         chr(60)+"h2"+chr(62)+"1. Scan Geral (Célula G)"+chr(60)+"/h2"+chr(62)+t1,
         chr(60)+"h2"+chr(62)+"2. Inteligência Estratégica, TV 2027 e Entregas (27 Agentes — 100% PT-BR)"+chr(60)+"/h2"+chr(62)+t2,
-        chr(60)+"h2"+chr(62)+"3. Vídeos Virais Reais (YouTube, TikTok, Instagram e Facebook)"+chr(60)+"/h2"+chr(62)+t3,
+        chr(60)+"h2"+chr(62)+"3. Vídeos Virais Reais (Visualizações, Curtidas e Comentários Reais — 100% Traduzidos)"+chr(60)+"/h2"+chr(62)+t3,
         chr(60)+"/div"+chr(62)+chr(60)+"/body"+chr(62)+chr(60)+"/html"+chr(62)
     ])
     with open("relatorios/Relatorio_Executivo_24_Agentes.html", "w", encoding="utf-8") as f:
         f.write(doc)
-    print("Ciclo 27 Agentes concluido em:", agora)
+    print("Ciclo 27 Agentes concluido com", len(vids), "videos em:", agora)
 
 if __name__ == "__main__":
     main()
