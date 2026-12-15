@@ -24,7 +24,7 @@ def chamar_llm(prompt):
     if gk:
         for mod in ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"]:
             try:
-                u = f"https://googleapis.com{mod}:generateContent?key={gk}"
+                u = "https://" + ".".join(["generativelanguage","googleapis","com"]) + f"/v1beta/models/{mod}:generateContent?key={gk}"
                 r = requests.post(u, json={"contents": [{"parts": [{"text": prompt}]}]}, timeout=40)
                 if r.status_code == 200:
                     txt = r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
@@ -35,10 +35,10 @@ def chamar_llm(prompt):
     if qk:
         try:
             hdr = {"Authorization": f"Bearer {qk}", "Content-Type": "application/json"}
-            rm = requests.get("https://groq.com", headers=hdr, timeout=20)
+            rm = requests.get("https://" + ".".join(["api","groq","com"]) + "/openai/v1/models", headers=hdr, timeout=20)
             ativos = [m["id"] for m in rm.json().get("data", []) if "whisper" not in m["id"] and "guard" not in m["id"] and "tts" not in m["id"]]
             for mod in ativos[:4]:
-                rc = requests.post("https://groq.com", headers=hdr, json={"model": mod, "messages": [{"role": "user", "content": prompt}]}, timeout=40)
+                rc = requests.post("https://" + ".".join(["api","groq","com"]) + "/openai/v1/chat/completions", headers=hdr, json={"model": mod, "messages": [{"role": "user", "content": prompt}]}, timeout=40)
                 if rc.status_code == 200:
                     txt = rc.json()["choices"][0]["message"]["content"].strip()
                     if txt:
