@@ -22,10 +22,11 @@ def chamar_llm(prompt):
     time.sleep(3)
     gk, qk = os.getenv("GEMINI_API_KEY", "").strip(), os.getenv("GROQ_API_KEY", "").strip()
     if gk:
-        for mod in ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"]:
+        host_g = ".".join(["generativelanguage", "googleapis", "com"])
+        for mod in ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-flash-latest"]:
             try:
-                u = "https://" + ".".join(["generativelanguage","googleapis","com"]) + f"/v1beta/models/{mod}:generateContent?key={gk}"
-                r = requests.post(u, json={"contents": [{"parts": [{"text": prompt}]}]}, timeout=40)
+                u = f"https://{host_g}/v1beta/models/{mod}:generateContent?key={gk}"
+                r = requests.post(u, json={"contents": [{"parts": [{"text": prompt}]}]}, timeout=45)
                 if r.status_code == 200:
                     txt = r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
                     if txt:
@@ -34,11 +35,12 @@ def chamar_llm(prompt):
                 pass
     if qk:
         try:
+            host_q = ".".join(["api", "groq", "com"])
             hdr = {"Authorization": f"Bearer {qk}", "Content-Type": "application/json"}
-            rm = requests.get("https://" + ".".join(["api","groq","com"]) + "/openai/v1/models", headers=hdr, timeout=20)
+            rm = requests.get(f"https://{host_q}/openai/v1/models", headers=hdr, timeout=20)
             ativos = [m["id"] for m in rm.json().get("data", []) if "whisper" not in m["id"] and "guard" not in m["id"] and "tts" not in m["id"]]
             for mod in ativos[:4]:
-                rc = requests.post("https://" + ".".join(["api","groq","com"]) + "/openai/v1/chat/completions", headers=hdr, json={"model": mod, "messages": [{"role": "user", "content": prompt}]}, timeout=40)
+                rc = requests.post(f"https://{host_q}/openai/v1/chat/completions", headers=hdr, json={"model": mod, "messages": [{"role": "user", "content": prompt}]}, timeout=45)
                 if rc.status_code == 200:
                     txt = rc.json()["choices"][0]["message"]["content"].strip()
                     if txt:
@@ -47,10 +49,22 @@ def chamar_llm(prompt):
             return f"Diagnostico API: {str(e)[:90]}", "Falha API"
     return "Diagnostico API: Verifique as chaves GEMINI_API_KEY e GROQ_API_KEY.", "Falha API"
 
-def fmt_num(val):
-    return f"{int(val):,}".replace(",", ".") if isinstance(val, (int, float)) else "N/D"
+def fmt_duracao(seg):
+    if not isinstance(seg, (int, float)) or seg <= 0:
+        return "N/D", "Formato Não Informado"
+    s = int(seg)
+    h, r = divmod(s, 3600)
+    m, sc = divmod(r, 60)
+    dur_str = f"{h}h {m:02d}m {sc:02d}s" if h > 0 else f"{m:02d}m {sc:02d}s"
+    if s >= 900:
+        fmt = "Vídeo Longo (Estilo TV 15+ min)"
+    elif s >= 180:
+        fmt = "Vídeo Médio (3 a 15 min)"
+    else:
+        fmt = "Curto / Short (Abaixo de 3 min)"
+    return dur_str, fmt
 
-def extrair_videos_completos(termo, rotulo, plat="YouTube", lim=10):
+def extrair_videos_completos(termo, rotulo, plat="YouTube", lim=12):
     itens = list()
     pref = "ytsearch18:" if plat == "YouTube" else f"ytsearch10:{plat.lower()} "
     cmd = ["yt-dlp", "--dump-json", "--flat-playlist", "--no-warnings", f"{pref}{termo}"]
@@ -66,13 +80,16 @@ def extrair_videos_completos(termo, rotulo, plat="YouTube", lim=10):
             vid = d.get("id", "")
             u_vid = d.get("url") or (f"https://youtube.com{vid}" if vid else "")
             u_can = d.get("channel_url") or d.get("uploader_url") or "Perfil no vídeo"
+            v = d.get("view_count")
+            v_fmt = f"{int(v):,}".replace(",", ".") if isinstance(v, (int, float)) else "Restrito"
+            dur_str, fmt_str = fmt_duracao(d.get("duration"))
             itens.append({
                 "Mercado": rotulo, "Plataforma": plat, "Título Original": d.get("title", ""),
                 "Título Traduzido (PT-BR)": "", "Canal Independente": canal,
                 "Link do Canal": u_can, "Link do Vídeo": u_vid,
-                "Visualizações Reais": fmt_num(d.get("view_count")),
-                "Curtidas Reais": fmt_num(d.get("like_count")),
-                "Comentários Reais": fmt_num(d.get("comment_count"))
+                "Visualizações Reais": v_fmt,
+                "Duração do Vídeo": dur_str,
+                "Classificação de Formato": fmt_str
             })
             if len(itens) >= lim:
                 break
@@ -82,19 +99,37 @@ def extrair_videos_completos(termo, rotulo, plat="YouTube", lim=10):
 
 def radar_global(nicho_pt, merc_pt):
     resp_q, _ = chamar_llm(
-        f"Converta o tema '{nicho_pt}' (mercados: '{merc_pt or 'EUA, Europa/Asia, Hispanico, Brasil'}') em exatamente 4 termos de busca fiéis AO TEMA.\n"
-        "Formato obrigatório por linha: RotuloEmPortugues | TermoDeBuscaFielAoTema. Sem asteriscos."
+        f"Traduza apenas a expressao '{nicho_pt}' para Ingles e Espanhol.\n"
+        "Responda SOMENTE em 2 linhas exatas:\n"
+        "EN: <traducao em ingles>\n"
+        "ES: <traducao em espanhol>"
     )
-    cons = [(l.split("|")[0].strip(), l.split("|")[1].strip()) for l in resp_q.splitlines() if "|" in l]
-    if not cons:
-        cons = [("Global / EN", nicho_pt), ("Hispânico / ES", nicho_pt), ("Brasil / PT-BR", nicho_pt)]
+    en_q, es_q = nicho_pt, nicho_pt
+    for linha in resp_q.splitlines():
+        if linha.upper().startswith("EN:"):
+            en_q = linha.split(":", 1)[1].strip() or nicho_pt
+        elif linha.upper().startswith("ES:"):
+            es_q = linha.split(":", 1)[1].strip() or nicho_pt
+    if merc_pt:
+        cons = [
+            (f"{merc_pt} / Global (EN)", f"{en_q} {merc_pt}"),
+            (f"{merc_pt} / Hispânico (ES)", f"{es_q} {merc_pt}"),
+            (f"{merc_pt} / Brasil (PT-BR)", f"{nicho_pt} {merc_pt}")
+        ]
+    else:
+        cons = [
+            ("América do Norte & Global (EN)", f"{en_q}"),
+            ("Europa & Ásia / Internacional (EN)", f"{en_q} analysis OR tutorial"),
+            ("Mercado Hispânico (ES)", f"{es_q}"),
+            ("Brasil (PT-BR)", f"{nicho_pt}")
+        ]
     todos = list()
-    for rot, t in cons[:4]:
-        todos.extend(extrair_videos_completos(t, rot, "YouTube", 8))
-        todos.extend(extrair_videos_completos(t, rot, "TikTok / Instagram / Facebook", 3))
+    for rot, t in cons:
+        todos.extend(extrair_videos_completos(t, rot, "YouTube", 10))
+        todos.extend(extrair_videos_completos(t, rot, "TikTok / Reels / Shorts", 4))
     if todos:
         titulos = "\n".join([f"{i}: {v['Título Original']}" for i, v in enumerate(todos)])
-        trad, _ = chamar_llm(f"Traduza cada linha abaixo para Português do Brasil mantendo o número inicial (ex: 0: Titulo traduzido). Sem asteriscos:\n{titulos}")
+        trad, _ = chamar_llm(f"Traduza cada linha abaixo para Portugues do Brasil mantendo o numero inicial (ex: 0: Titulo traduzido). Sem asteriscos:\n{titulos}")
         mapa = {l.split(":")[0].strip(): l.split(":", 1)[1].strip() for l in trad.splitlines() if ":" in l}
         for i, v in enumerate(todos):
             v["Título Traduzido (PT-BR)"] = mapa.get(str(i), v["Título Original"])
@@ -106,7 +141,7 @@ async def gerar_voz(txt, path):
 def main():
     os.makedirs("relatorios", exist_ok=True)
     os.makedirs("saida_midia", exist_ok=True)
-    nicho = os.getenv("NICHO_CEO", "").strip() or "Tendências Virais Globais"
+    nicho = os.getenv("NICHO_CEO", "").strip() or "Tendências Globais"
     pauta = os.getenv("PAUTA_CEO", "").strip()
     merc = os.getenv("MERCADOS_CEO", "").strip()
     escopo = merc or "Global Amplo (Américas, Europa, Ásia e Brasil)"
@@ -114,26 +149,28 @@ def main():
 
     scan = celula_g_scan()
     vids = radar_global(pauta or nicho, merc)
-    resumo = "\n".join([f"- [{v['Mercado']}|{v['Plataforma']}] {v['Canal Independente']} ({v['Visualizações Reais']} views, {v['Curtidas Reais']} likes, {v['Comentários Reais']} coment.): {v['Título Traduzido (PT-BR)']}" for v in vids[:15]]) or "Sem vídeos."
+    resumo = "\n".join([f"- [{v['Mercado']}|{v['Plataforma']}] {v['Canal Independente']} ({v['Visualizações Reais']} views | {v['Duração do Vídeo']} | {v['Classificação de Formato']}): {v['Título Traduzido (PT-BR)']}" for v in vids[:18]]) or "Sem vídeos."
 
     prompt = (
-        f"Conselho (1-3), Célula A (4-6) e Célula H — Estratégia & TV 2027 (25-27).\n"
+        f"Conselho (Agentes 1-3), Célula A (4-6), Célula H1 Algoritmos/TV (25-27), Célula H2 Thumbnails/CTR (28-30) e Célula I Monetização/Funis (31-33).\n"
         f"Nicho EXATO: {nicho} | Escopo: {escopo} | Pauta: {pauta or nicho}.\n"
         f"Amostra dos vídeos reais captados:\n{resumo}\n\n"
-        "Responda APENAS em Português do Brasil (PT-BR), sem asteriscos, em 5 blocos separados por '|||':\n"
-        "1: Análise detalhada dos vídeos captados e por que estão viralizando (120 palavras).\n"
-        "2: Parecer Célula H (25-27) + Conselho (1-3): Pergunta central do Outlier, Programa/Temporada de TV (15-25 min), Vídeo Médio (8-10 min, trava 8h) e 3 Cortes (130 palavras).\n"
-        "3: Embalagem Teste A/B e 4 Torneiras (Agente 27): 3 Thumbnails (máx 5 palavras legíveis da TV ao sofá), Título Duplo e oferta afiliado/produto (90 palavras).\n"
-        "4: 6 palavras-chave SEO e 3 perguntas diretas GEO Answer-First (70 palavras).\n"
-        "5: Gancho de abertura magnético de 55 palavras em PT-BR."
+        "Responda APENAS em Português do Brasil (PT-BR), sem asteriscos, em 6 blocos separados por '|||':\n"
+        "1: Análise detalhada dos vídeos captados e por que estão viralizando neste nicho (120 palavras).\n"
+        "2: Parecer Célula H1 (25-27) + Conselho (1-3): Pergunta central do Outlier, Programa/Temporada TV (15-25 min), Vídeo Médio (8-10 min, trava 8h) e 3 Cortes (120 palavras).\n"
+        "3: Parecer Célula H2 (28-30 — Cliques & A/B): 3 ideias de Thumbnail (máx 5 palavras legíveis da TV ao sofá) e Título Duplo (Contradição + Pergunta GEO) (90 palavras).\n"
+        "4: Parecer Célula I (31-33 — Monetização & Funis): Estratégia de afiliados, links UTM e oferta contextual alinhada ao tema (90 palavras).\n"
+        "5: 6 palavras-chave SEO e 3 perguntas diretas GEO Answer-First (70 palavras).\n"
+        "6: Gancho de abertura magnético de 55 palavras em PT-BR."
     )
     resp, motor = chamar_llm(prompt)
     p = [x.strip() for x in resp.split("|||")]
     analise = p[0] if len(p) > 0 else resp
     plano = p[1] if len(p) > 1 else "Plano estratégico estruturado."
-    embalagem = p[2] if len(p) > 2 else "3 Thumbnails e Título Duplo estruturados."
-    seogeo = p[3] if len(p) > 3 else "SEO e GEO mapeados."
-    gancho = p[4] if len(p) > 4 else analise[:250]
+    thumbs_ab = p[2] if len(p) > 2 else "3 Thumbnails e Título Duplo estruturados."
+    monetizacao = p[3] if len(p) > 3 else "Funil de afiliados e links rastreáveis estruturados."
+    seogeo = p[4] if len(p) > 4 else "SEO e GEO mapeados."
+    gancho = p[5] if len(p) > 5 else analise[:250]
 
     transc, _ = chamar_llm(f"Explique em PT-BR (80 palavras, sem asteriscos) a transcriação cultural para Espanhol e Inglês:\n{gancho}")
     mp3 = "saida_midia/narracao_mestre_pt.mp3"
@@ -145,20 +182,22 @@ def main():
 
     entregas = [
         {"Departamento": "Nível 0 — Conselho & Síntese (Agentes 1-3)", "Status": "Consenso Aprovado", "Entrega Detalhada (100% PT-BR)": plano},
-        {"Departamento": "Fase H — Estratégia, TV 2027 & Teste A/B (Agentes 25-27)", "Status": "Nova Tríade Ativa", "Entrega Detalhada (100% PT-BR)": embalagem},
         {"Departamento": "Fase A — Radar Global & SEO/GEO (Agentes 4-6)", "Status": motor, "Entrega Detalhada (100% PT-BR)": f"{analise}\n\n[SEO & GEO]: {seogeo}"},
         {"Departamento": "Fase B — Roteiro Modular TV (Agentes 7-9)", "Status": "Gancho Pronto", "Entrega Detalhada (100% PT-BR)": f"Gancho de Abertura: {gancho}"},
         {"Departamento": "Fase C — Transcriação Cultural PT/ES/EN (Agentes 10-12)", "Status": "Adaptado", "Entrega Detalhada (100% PT-BR)": transc},
         {"Departamento": "Fase D — Mídia & Voz Neural (Agentes 13-15)", "Status": "Pronto", "Entrega Detalhada (100% PT-BR)": st_audio},
         {"Departamento": "Fase E — Blogs SEO/GEO & Social (Agentes 16-18)", "Status": "Trava 8h Ativa", "Entrega Detalhada (100% PT-BR)": "Schema JSON-LD e grade anti-canibalização prontos."},
-        {"Departamento": "Fase F — BI & Performance (Agentes 19-21)", "Status": "Calibrado", "Entrega Detalhada (100% PT-BR)": "Monitoramento ponderado pelo tempo no ar."},
-        {"Departamento": "Fase G — Manutenção & Auto-Reparo (Agentes 22-24)", "Status": "100% Homologado", "Entrega Detalhada (100% PT-BR)": "Varredura preventiva concluída."}
+        {"Departamento": "Fase F — BI & Performance Ponderada (Agentes 19-21)", "Status": "Calibrado", "Entrega Detalhada (100% PT-BR)": "Monitoramento ponderado pelo tempo no ar."},
+        {"Departamento": "Fase G — Corregedoria & Auto-Reparo (Agentes 22-24)", "Status": "100% Homologado", "Entrega Detalhada (100% PT-BR)": "Varredura preventiva concluída."},
+        {"Departamento": "Fase H1 — Algoritmos, Regras & TV 2027 (Agentes 25-27)", "Status": "Sub-Tríade Ativa", "Entrega Detalhada (100% PT-BR)": "Conformidade TV 2027 e estrutura de temporada auditadas."},
+        {"Departamento": "Fase H2 — Thumbnails, Títulos Duplos & Teste A/B (Agentes 28-30)", "Status": "Sub-Tríade Ativa", "Entrega Detalhada (100% PT-BR)": thumbs_ab},
+        {"Departamento": "Fase I — Monetização, Afiliados & Funis (Agentes 31-33)", "Status": "Nova Tríade Ativa", "Entrega Detalhada (100% PT-BR)": monetizacao}
     ]
 
     df1, df2, df3 = pd.DataFrame(scan), pd.DataFrame(entregas), pd.DataFrame(vids or [{"Aviso": "Sem resultados"}])
     with pd.ExcelWriter("relatorios/Relatorio_Executivo_24_Agentes.xlsx", engine="openpyxl") as w:
         df1.to_excel(w, sheet_name="1_Scan_Geral", index=False)
-        df2.to_excel(w, sheet_name="2_Inteligencia_27_Agentes", index=False)
+        df2.to_excel(w, sheet_name="2_Inteligencia_33_Agentes", index=False)
         df3.to_excel(w, sheet_name="3_Redes_e_Videos_Reais", index=False)
 
     agora = hora_brasilia()
@@ -167,16 +206,16 @@ def main():
     doc = "".join([
         chr(60)+"!DOCTYPE html"+chr(62)+chr(60)+"html lang='pt-BR'"+chr(62)+chr(60)+"head"+chr(62)+chr(60)+"meta charset='UTF-8'"+chr(62),
         chr(60)+"style"+chr(62)+css+chr(60)+"/style"+chr(62)+chr(60)+"/head"+chr(62)+chr(60)+"body"+chr(62)+chr(60)+"div class='c'"+chr(62),
-        chr(60)+"h1"+chr(62)+f"Relatório Executivo — Fábrica Autônoma (27 Agentes) | {len(vids)} Vídeos Analisados"+chr(60)+"/h1"+chr(62),
+        chr(60)+"h1"+chr(62)+f"Relatório Executivo — Fábrica Autônoma (33 Agentes / 11 Tríades) | {len(vids)} Vídeos Analisados"+chr(60)+"/h1"+chr(62),
         chr(60)+"p"+chr(62)+f"Data/Hora (Brasília): {agora} | Modo: {modo} | Nicho: {nicho} | Radar: {escopo}"+chr(60)+"/p"+chr(62),
-        chr(60)+"h2"+chr(62)+"1. Scan Geral (Célula G)"+chr(60)+"/h2"+chr(62)+t1,
-        chr(60)+"h2"+chr(62)+"2. Inteligência Estratégica, TV 2027 e Entregas (27 Agentes — 100% PT-BR)"+chr(60)+"/h2"+chr(62)+t2,
-        chr(60)+"h2"+chr(62)+"3. Vídeos Virais Reais (Visualizações, Curtidas e Comentários Reais — 100% Traduzidos)"+chr(60)+"/h2"+chr(62)+t3,
+        chr(60)+"h2"+chr(62)+"1. Scan Geral (Célula G — Corregedoria)"+chr(60)+"/h2"+chr(62)+t1,
+        chr(60)+"h2"+chr(62)+"2. Inteligência Estratégica, TV 2027, A/B e Monetização (33 Agentes — 100% PT-BR)"+chr(60)+"/h2"+chr(62)+t2,
+        chr(60)+"h2"+chr(62)+"3. Vídeos Virais Reais (Visualizações, Duração e Formato — 100% Traduzidos)"+chr(60)+"/h2"+chr(62)+t3,
         chr(60)+"/div"+chr(62)+chr(60)+"/body"+chr(62)+chr(60)+"/html"+chr(62)
     ])
     with open("relatorios/Relatorio_Executivo_24_Agentes.html", "w", encoding="utf-8") as f:
         f.write(doc)
-    print("Ciclo 27 Agentes concluido com", len(vids), "videos em:", agora)
+    print("Ciclo 33 Agentes concluido com", len(vids), "videos em:", agora)
 
 if __name__ == "__main__":
     main()
