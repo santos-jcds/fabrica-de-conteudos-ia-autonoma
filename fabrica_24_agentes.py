@@ -38,7 +38,7 @@ def chamar_llm(prompt):
             host_q = ".".join(["api", "groq", "com"])
             hdr = {"Authorization": f"Bearer {qk}", "Content-Type": "application/json"}
             rm = requests.get(f"https://{host_q}/openai/v1/models", headers=hdr, timeout=20)
-            ativos = [m["id"] for m in rm.json().get("data", []) if "whisper" not in m["id"] and "guard" not in m["id"] and "tts" not in m["id"]]
+            ativos = [m["id"] for m in rm.json().get("data", []) if any(k in m["id"].lower() for k in ["70b", "120b", "llama-4", "qwen", "gpt-oss"])]
             for mod in ativos[:4]:
                 rc = requests.post(f"https://{host_q}/openai/v1/chat/completions", headers=hdr, json={"model": mod, "messages": [{"role": "user", "content": prompt}]}, timeout=45)
                 if rc.status_code == 200:
@@ -99,7 +99,7 @@ def extrair_videos_completos(termo, rotulo, plat="YouTube", lim=12):
 
 def radar_global(nicho_pt, merc_pt):
     resp_q, _ = chamar_llm(
-        f"Traduza apenas a expressao '{nicho_pt}' para Ingles e Espanhol.\n"
+        f"Converta o nicho '{nicho_pt}' (respeitando rigorosamente a especificacao como Pessoais, Amorosos ou Internacionais; se houver apenas 1 palavra generica, contextualize para o publico geral de consumo humano) em termos exatos de busca no YouTube em Ingles e Espanhol.\n"
         "Responda SOMENTE em 2 linhas exatas:\n"
         "EN: <traducao em ingles>\n"
         "ES: <traducao em espanhol>"
