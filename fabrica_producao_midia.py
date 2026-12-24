@@ -191,6 +191,21 @@ def produzir_pacote_revisao_ceo(nicho, capitulos_texto, termos_visuais, artigo_h
         f.write(f"NICHO: {nicho}\nSTATUS: AGUARDANDO REVISAO E APROVACAO DO CEO (VETO/AJUSTE LIBERADO)\n\n" + "\n\n--- PROXIMO CAPITULO ---\n\n".join(capitulos_texto))
     with open("producao_pronta/ARTIGO_SEO_GEO_SCHEMA.html", "w", encoding="utf-8") as f:
         f.write(artigo_html)
+    import re as _re
+    txt_limpo = _re.sub(r"<[^>]+>", "\n", artigo_html).strip()
+    open("producao_pronta/ARTIGO_SUBSTACK_MEDIUM.md", "w", encoding="utf-8").write(f"# {nicho}\n\n{txt_limpo}\n")
+    shutil.copy2("producao_pronta/ARTIGO_SUBSTACK_MEDIUM.md", "relatorios/ARTIGO_SUBSTACK_MEDIUM.md")
+    try:
+        subprocess.run(["pip", "install", "-q", "python-docx"], capture_output=True, check=False)
+        import docx
+        doc_w = docx.Document()
+        doc_w.add_heading(nicho, level=1)
+        for par in [p_x.strip() for p_x in txt_limpo.splitlines() if p_x.strip()]:
+            doc_w.add_paragraph(par)
+        doc_w.save("producao_pronta/ARTIGO_WORD_EDITAVEL.docx")
+        shutil.copy2("producao_pronta/ARTIGO_WORD_EDITAVEL.docx", "relatorios/ARTIGO_WORD_EDITAVEL.docx")
+    except Exception:
+        pass
     for _src, _dst in [(video_final, "relatorios/VIDEO_MESTRE_REVISAO_CEO.mp4"), ("producao_pronta/ROTEIRO_CAPITULOS_CEO.txt", "relatorios/ROTEIRO_CAPITULOS_CEO.txt"), ("producao_pronta/ARTIGO_SEO_GEO_SCHEMA.html", "relatorios/ARTIGO_SEO_GEO_SCHEMA.html")]:
         if os.path.exists(_src):
             shutil.copy2(_src, _dst)
