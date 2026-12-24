@@ -26,59 +26,122 @@ def verificar_lembrete_youtube():
         return "LEMBRETE OBRIGATORIO (CICLO 3 DIAS): Configurar Brand Accounts (5-8 canais/conta) e Verificacao Avancada por Video/Documento no YouTube (sem chips descartaveis)."
     return ""
 
-def buscar_clipes_pixabay(termos_lista, qtd_total=16):
-    pk = os.getenv("PIXABAY_API_KEY", "").strip()
+def _baixar_arq(url, dest, min_bytes, hdr):
+    try:
+        data = requests.get(url, headers=hdr, timeout=25).content
+        if len(data) >= min_bytes:
+            open(dest, "wb").write(data)
+            return True
+    except Exception:
+        pass
+    return False
+
+def buscar_midia_6_fontes(termos_lista, qtd_total=20):
     os.makedirs("producao_pronta/clipes", exist_ok=True)
     arquivos = list()
-    if not pk:
-        return arquivos
-    host = ".".join(["pixabay", "com"])
-    por_termo = max(3, qtd_total // max(1, len(termos_lista)))
-    idx_global = 0
+    pk = os.getenv("PIXABAY_API_KEY", "").strip()
+    hdr = {"User-Agent": "FabricaAutonomaIA/1.0"}
+    h_pix = ".".join(["pixabay", "com"])
+    h_wiki = ".".join(["commons", "wikimedia", "org"])
+    h_open = ".".join(["api", "openverse", "org"])
+    h_nasa = ".".join(["images-api", "nasa", "gov"])
+    h_artic = ".".join(["api", "artic", "edu"])
+    h_iiif = ".".join(["www", "artic", "edu"])
+    idx = 0
     for termo in termos_lista:
-        url = f"https://{host}/api/videos/?key={pk}&q={requests.utils.quote(termo)}&per_page={por_termo}&safesearch=true"
-        try:
-            r = requests.get(url, timeout=30).json()
-            for hit in r.get("hits", [])[:por_termo]:
-                v_url = hit.get("videos", {}).get("small", {}).get("url") or hit.get("videos", {}).get("medium", {}).get("url")
-                if v_url:
-                    idx_global += 1
-                    dest = f"producao_pronta/clipes/cena_{idx_global}.mp4"
-                    data = requests.get(v_url, timeout=45).content
-                    if len(data) > 40000:
-                        with open(dest, "wb") as f:
-                            f.write(data)
-                        arquivos.append(dest)
-                if len(arquivos) >= qtd_total:
-                    return arquivos
-        except Exception as e:
-            print(f"Aviso Pixabay ({termo}): {str(e)[:60]}")
+        q = requests.utils.quote(termo)
+        if pk and len(arquivos) < qtd_total:
+            try:
+                for hit in requests.get(f"https://{h_pix}/api/videos/?key={pk}&q={q}&per_page=3&safesearch=true", timeout=20).json().get("hits", [])[:3]:
+                    v_url = hit.get("videos", {}).get("small", {}).get("url") or hit.get("videos", {}).get("medium", {}).get("url")
+                    if v_url and _baixar_arq(v_url, f"producao_pronta/clipes/m_{idx+1}.mp4", 35000, hdr):
+                        idx += 1
+                        arquivos.append(f"producao_pronta/clipes/m_{idx}.mp4")
+            except Exception:
+                pass
+        if pk and len(arquivos) < qtd_total:
+            try:
+                for hit in requests.get(f"https://{h_pix}/api/?key={pk}&q={q}&image_type=photo&per_page=3&safesearch=true", timeout=20).json().get("hits", [])[:3]:
+                    i_url = hit.get("largeImageURL") or hit.get("webformatURL")
+                    if i_url and _baixar_arq(i_url, f"producao_pronta/clipes/m_{idx+1}.jpg", 15000, hdr):
+                        idx += 1
+                        arquivos.append(f"producao_pronta/clipes/m_{idx}.jpg")
+            except Exception:
+                pass
+        if len(arquivos) < qtd_total:
+            try:
+                for res in requests.get(f"https://{h_open}/v1/images/?q={q}&page_size=3", headers=hdr, timeout=20).json().get("results", [])[:3]:
+                    i_url = res.get("url", "")
+                    if i_url and _baixar_arq(i_url, f"producao_pronta/clipes/m_{idx+1}.jpg", 15000, hdr):
+                        idx += 1
+                        arquivos.append(f"producao_pronta/clipes/m_{idx}.jpg")
+            except Exception:
+                pass
+        if len(arquivos) < qtd_total:
+            try:
+                pages = requests.get(f"https://{h_wiki}/w/api.php?action=query&generator=search&gsrsearch=filetype:bitmap+{q}&gsrlimit=3&prop=imageinfo&iiprop=url&format=json", headers=hdr, timeout=20).json().get("query", {}).get("pages", {})
+                for p_val in pages.values():
+                    i_url = p_val.get("imageinfo", [{}])[0].get("url", "")
+                    if i_url and any(i_url.lower().endswith(ext) for ext in [".jpg", ".jpeg", ".png"]) and _baixar_arq(i_url, f"producao_pronta/clipes/m_{idx+1}.jpg", 15000, hdr):
+                        idx += 1
+                        arquivos.append(f"producao_pronta/clipes/m_{idx}.jpg")
+            except Exception:
+                pass
+        if len(arquivos) < qtd_total:
+            try:
+                for item in requests.get(f"https://{h_nasa}/search?q={q}&media_type=image", headers=hdr, timeout=15).json().get("collection", {}).get("items", [])[:2]:
+                    links = item.get("links", [])
+                    if links and links[0].get("href") and _baixar_arq(links[0]["href"], f"producao_pronta/clipes/m_{idx+1}.jpg", 15000, hdr):
+                        idx += 1
+                        arquivos.append(f"producao_pronta/clipes/m_{idx}.jpg")
+            except Exception:
+                pass
+        if len(arquivos) < qtd_total:
+            try:
+                for item in requests.get(f"https://{h_artic}/api/v1/artworks/search?q={q}&limit=2&fields=image_id", headers=hdr, timeout=15).json().get("data", [])[:2]:
+                    img_id = item.get("image_id")
+                    if img_id and _baixar_arq(f"https://{h_iiif}/iiif/2/{img_id}/full/843,/0/default.jpg", f"producao_pronta/clipes/m_{idx+1}.jpg", 15000, hdr):
+                        idx += 1
+                        arquivos.append(f"producao_pronta/clipes/m_{idx}.jpg")
+            except Exception:
+                pass
     return arquivos
 
-async def sintetizar_capitulo(texto, saida_mp3, voz="pt-BR-AntonioNeural"):
-    await edge_tts.Communicate(texto, voz).save(saida_mp3)
+async def sintetizar_com_legenda(texto, saida_mp3, saida_srt, voz="pt-BR-AntonioNeural"):
+    comm = edge_tts.Communicate(texto, voz)
+    sub = edge_tts.SubMaker()
+    with open(saida_mp3, "wb") as f_mp3:
+        async for chunk in comm.stream():
+            if chunk["type"] == "audio":
+                f_mp3.write(chunk["data"])
+            elif chunk["type"] in ("WordBoundary", "SentenceBoundary"):
+                sub.feed(chunk)
+    with open(saida_srt, "w", encoding="utf-8") as f_srt:
+        f_srt.write(sub.get_srt())
 
-def montar_video_dinamico(lista_mp3, lista_clipes, saida_final):
+def montar_video_dinamico(lista_mp3, lista_midia, saida_final, texto_completo=""):
     os.makedirs("producao_pronta/capitulos", exist_ok=True)
     ff = obter_ffmpeg()
     audio_full = "producao_pronta/capitulos/narracao_completa.mp3"
-    lista_aud = "producao_pronta/capitulos/audios.txt"
-    validos = [m for m in lista_mp3 if os.path.exists(m) and os.path.getsize(m) > 1000]
-    if not validos:
+    srt_full = "producao_pronta/capitulos/legendas.srt"
+    try:
+        asyncio.run(sintetizar_com_legenda(texto_completo or "Conteudo produzido pela Fabrica Autonoma.", audio_full, srt_full))
+    except Exception:
         return False
-    with open(lista_aud, "w", encoding="utf-8") as f:
-        for m in validos:
-            f.write(f"file '{os.path.abspath(m)}'\n")
-    subprocess.run([ff, "-y", "-f", "concat", "-safe", "0", "-i", lista_aud, "-c:a", "libmp3lame", "-b:a", "128k", audio_full], capture_output=True, check=False)
     if not os.path.exists(audio_full) or os.path.getsize(audio_full) < 2000:
         return False
     cenas_mp4 = list()
-    if lista_clipes:
-        for i in range(max(12, len(lista_clipes) * 2)):
-            clipe = lista_clipes[i % len(lista_clipes)]
+    if lista_midia:
+        for i in range(max(16, len(lista_midia) * 2)):
+            arq = lista_midia[i % len(lista_midia)]
+            dur_take = "4" if i < 4 else "9"
             c_out = f"producao_pronta/capitulos/take_{i+1}.mp4"
-            subprocess.run([ff, "-y", "-i", clipe, "-t", "10", "-an", "-vf", "scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,fps=24", "-c:v", "libx264", "-preset", "veryfast", "-crf", "24", "-pix_fmt", "yuv420p", c_out], capture_output=True, check=False)
-            if os.path.exists(c_out) and os.path.getsize(c_out) > 10000:
+            if arq.lower().endswith(".mp4"):
+                cmd = [ff, "-y", "-i", arq, "-t", dur_take, "-an", "-vf", "scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,fps=24", "-c:v", "libx264", "-preset", "veryfast", "-crf", "24", "-pix_fmt", "yuv420p", c_out]
+            else:
+                cmd = [ff, "-y", "-loop", "1", "-i", arq, "-t", dur_take, "-vf", "scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,fps=24", "-c:v", "libx264", "-preset", "veryfast", "-crf", "24", "-pix_fmt", "yuv420p", c_out]
+            subprocess.run(cmd, capture_output=True, check=False)
+            if os.path.exists(c_out) and os.path.getsize(c_out) > 8000:
                 cenas_mp4.append(c_out)
     if not cenas_mp4:
         c_out = "producao_pronta/capitulos/take_base.mp4"
@@ -91,8 +154,13 @@ def montar_video_dinamico(lista_mp3, lista_clipes, saida_final):
             for c in cenas_mp4:
                 f.write(f"file '{os.path.abspath(c)}'\n")
     subprocess.run([ff, "-y", "-f", "concat", "-safe", "0", "-i", lista_vis, "-c", "copy", trilha_vis], capture_output=True, check=False)
-    subprocess.run([ff, "-y", "-i", trilha_vis, "-i", audio_full, "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-ac", "2", "-shortest", saida_final], capture_output=True, check=False)
+    srt_esc = srt_full.replace(chr(92), "/")
+    cmd_final = [ff, "-y", "-i", trilha_vis, "-i", audio_full, "-map", "0:v:0", "-map", "1:a:0", "-vf", f"subtitles='{srt_esc}':force_style='Fontsize=22,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,Outline=2,Alignment=2'", "-c:v", "libx264", "-preset", "veryfast", "-crf", "24", "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-ac", "2", "-shortest", saida_final]
+    subprocess.run(cmd_final, capture_output=True, check=False)
+    if not os.path.exists(saida_final) or os.path.getsize(saida_final) < 20000:
+        subprocess.run([ff, "-y", "-i", trilha_vis, "-i", audio_full, "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-ac", "2", "-shortest", saida_final], capture_output=True, check=False)
     return os.path.exists(saida_final) and os.path.getsize(saida_final) > 20000
+
 
 def gerar_cortes_derivados(video_mestre):
     ff = obter_ffmpeg()
@@ -113,19 +181,11 @@ def gerar_cortes_derivados(video_mestre):
 
 def produzir_pacote_revisao_ceo(nicho, capitulos_texto, termos_visuais, artigo_html):
     os.makedirs("producao_pronta/audios", exist_ok=True)
-    termos = termos_visuais if isinstance(termos_visuais, list) else [termos_visuais, "science nature", "technology future", "human brain"]
-    clipes = buscar_clipes_pixabay(termos, qtd_total=16)
-    audios = list()
-    for i, txt in enumerate(capitulos_texto):
-        mp3 = f"producao_pronta/audios/cap_{i+1}.mp3"
-        try:
-            asyncio.run(sintetizar_capitulo(txt, mp3))
-            if os.path.exists(mp3) and os.path.getsize(mp3) > 0:
-                audios.append(mp3)
-        except Exception as e:
-            print(f"Aviso audio cap {i+1}: {str(e)[:60]}")
+    termos = termos_visuais if isinstance(termos_visuais, list) else [termos_visuais, "human emotion", "psychology", "people"]
+    midias = buscar_midia_6_fontes(termos, qtd_total=20)
+    texto_unificado = "\n\n".join(capitulos_texto)
     video_final = "producao_pronta/VIDEO_MESTRE_REVISAO_CEO.mp4"
-    ok_vid = montar_video_dinamico(audios, clipes, video_final)
+    ok_vid = montar_video_dinamico(list(), midias, video_final, texto_completo=texto_unificado)
     cortes = gerar_cortes_derivados(video_final) if ok_vid else list()
     with open("producao_pronta/ROTEIRO_CAPITULOS_CEO.txt", "w", encoding="utf-8") as f:
         f.write(f"NICHO: {nicho}\nSTATUS: AGUARDANDO REVISAO E APROVACAO DO CEO (VETO/AJUSTE LIBERADO)\n\n" + "\n\n--- PROXIMO CAPITULO ---\n\n".join(capitulos_texto))
@@ -138,5 +198,5 @@ def produzir_pacote_revisao_ceo(nicho, capitulos_texto, termos_visuais, artigo_h
         "video_mestre": video_final if ok_vid else "Pendente",
         "tamanho_mb": round(os.path.getsize(video_final) / (1024 * 1024), 2) if ok_vid else 0,
         "total_cortes": len(cortes),
-        "clipes_pixabay": len(clipes)
+        "clipes_pixabay": len(midias)
     }
