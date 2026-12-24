@@ -1,3 +1,26 @@
+import base64
+def salvar_pacote_github():
+    tk = os.getenv("GITHUB_TOKEN", "").strip()
+    repo = os.getenv("GITHUB_REPOSITORY", "").strip()
+    if not tk or not repo:
+        return
+    host = ".".join(["api", "github", "com"])
+    for rel_path in ["producao_pronta/ROTEIRO_CAPITULOS_CEO.txt", "producao_pronta/ARTIGO_SEO_GEO_SCHEMA.html", "producao_pronta/VIDEO_MESTRE_REVISAO_CEO.mp4"]:
+        if not os.path.exists(rel_path):
+            continue
+        url = f"https://{host}/repos/{repo}/contents/{rel_path}"
+        sha = None
+        try:
+            r_get = requests.get(url, headers={"Authorization": f"token {tk}"}, timeout=20)
+            if r_get.status_code == 200:
+                sha = r_get.json().get("sha")
+        except Exception:
+            pass
+        b64 = base64.b64encode(open(rel_path, "rb").read()).decode()
+        payload = {"message": f"Pacote Revisao CEO: {rel_path}", "content": b64}
+        if sha:
+            payload["sha"] = sha
+        requests.put(url, headers={"Authorization": f"token {tk}", "Content-Type": "application/json"}, json=payload, timeout=60)
 import shutil
 def obter_ffmpeg():
     if shutil.which("ffmpeg"):
@@ -113,6 +136,7 @@ def produzir_pacote_revisao_ceo(nicho, capitulos_texto, termo_visual, artigo_htm
         f.write(f"NICHO: {nicho}\nSTATUS: AGUARDANDO REVISAO E APROVACAO DO CEO (VETO/AJUSTE LIBERADO)\n\n" + "\n\n--- PROXIMO CAPITULO ---\n\n".join(capitulos_texto))
     with open("producao_pronta/ARTIGO_SEO_GEO_SCHEMA.html", "w", encoding="utf-8") as f:
         f.write(artigo_html)
+    salvar_pacote_github()
     return {
         "video_mestre": video_final if ok_vid else "Pendente",
         "tamanho_mb": round(os.path.getsize(video_final) / (1024 * 1024), 2) if ok_vid else 0,
