@@ -62,7 +62,7 @@ def renderizar_capitulos_ffmpeg(lista_mp3, lista_clipes, saida_final):
         cap_out = f"producao_pronta/capitulos/cap_{idx+1}.mp4"
         clipe = lista_clipes[idx % len(lista_clipes)] if lista_clipes else None
         if clipe and os.path.exists(clipe):
-            cmd = [ff, "-y", "-stream_loop", "-1", "-i", clipe, "-i", mp3, "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", cap_out]
+            cmd = [ff, "-y", "-stream_loop", "8", "-i", clipe, "-i", mp3, "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", "-t", "120", cap_out]
         else:
             cmd = [ff, "-y", "-f", "lavfi", "-i", "color=c=#0f172a:s=1280x720:r=24", "-i", mp3, "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", cap_out]
         subprocess.run(cmd, capture_output=True, check=False)
