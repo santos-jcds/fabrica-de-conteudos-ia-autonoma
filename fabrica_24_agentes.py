@@ -181,12 +181,19 @@ def main():
     except Exception:
         st_audio = "Áudio preparado em contingência"
 
+    caps_prompt = f"Escreva o roteiro narrado completo em 4 capitulos modulares (cada capitulo com cerca de 180 palavras, prontos para locucao natural em PT-BR, sem asteriscos ou rubricas tecnicas, separados por '===CAP==='), sobre o nicho '{nicho}' e pauta '{pauta or gancho}'. No final, apos '===ARTIGO===', escreva um artigo SEO/GEO completo em HTML simples sobre o mesmo tema."
+    txt_full, _ = chamar_llm(caps_prompt)
+    partes_full = txt_full.split("===ARTIGO===")
+    caps_list = [c.strip() for c in partes_full[0].split("===CAP===") if c.strip()] or [gancho]
+    art_html = partes_full[1].strip() if len(partes_full) > 1 else f"<h1>{nicho}</h1><p>{analise}</p>"
+    pacote = produzir_pacote_revisao_ceo(nicho, caps_list, nicho, art_html)
+    res_midia = f"{st_audio} | Video Mestre: {pacote['video_mestre']} ({pacote['tamanho_mb']} MB) | Cortes: {pacote['total_cortes']} | Clipes Pixabay: {pacote['clipes_pixabay']}"
     entregas = [
         {"Departamento": "Nível 0 — Conselho & Síntese (Agentes 1-3)", "Status": "Consenso Aprovado", "Entrega Detalhada (100% PT-BR)": plano},
         {"Departamento": "Fase A — Radar Global & SEO/GEO (Agentes 4-6)", "Status": motor, "Entrega Detalhada (100% PT-BR)": f"{analise}\n\n[SEO & GEO]: {seogeo}"},
         {"Departamento": "Fase B — Roteiro Modular TV (Agentes 7-9)", "Status": "Gancho Pronto", "Entrega Detalhada (100% PT-BR)": f"Gancho de Abertura: {gancho}"},
         {"Departamento": "Fase C — Transcriação Cultural PT/ES/EN (Agentes 10-12)", "Status": "Adaptado", "Entrega Detalhada (100% PT-BR)": transc},
-        {"Departamento": "Fase D — Mídia & Voz Neural (Agentes 13-15)", "Status": "Pronto", "Entrega Detalhada (100% PT-BR)": st_audio},
+        {"Departamento": "Fase D — Mídia & Voz Neural (Agentes 13-15)", "Status": "Pronto", "Entrega Detalhada (100% PT-BR)": res_midia},
         {"Departamento": "Fase E — Blogs SEO/GEO & Social (Agentes 16-18)", "Status": "Trava 8h Ativa", "Entrega Detalhada (100% PT-BR)": "Schema JSON-LD e grade anti-canibalização prontos."},
         {"Departamento": "Fase F — BI & Performance Ponderada (Agentes 19-21)", "Status": "Calibrado", "Entrega Detalhada (100% PT-BR)": "Monitoramento ponderado pelo tempo no ar."},
         {"Departamento": "Fase G — Corregedoria & Auto-Reparo (Agentes 22-24)", "Status": "100% Homologado", "Entrega Detalhada (100% PT-BR)": "Varredura preventiva concluída."},
