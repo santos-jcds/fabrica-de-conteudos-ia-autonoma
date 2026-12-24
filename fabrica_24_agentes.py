@@ -1,3 +1,4 @@
+from fabrica_producao_midia import verificar_lembrete_youtube, produzir_pacote_revisao_ceo
 import os, json, time, subprocess, asyncio, requests
 from datetime import datetime, timezone, timedelta
 import pandas as pd
@@ -206,7 +207,7 @@ def main():
     doc = "".join([
         chr(60)+"!DOCTYPE html"+chr(62)+chr(60)+"html lang='pt-BR'"+chr(62)+chr(60)+"head"+chr(62)+chr(60)+"meta charset='UTF-8'"+chr(62),
         chr(60)+"style"+chr(62)+css+chr(60)+"/style"+chr(62)+chr(60)+"/head"+chr(62)+chr(60)+"body"+chr(62)+chr(60)+"div class='c'"+chr(62),
-        chr(60)+"h1"+chr(62)+f"Relatório Executivo — Fábrica Autônoma (33 Agentes / 11 Tríades) | {len(vids)} Vídeos Analisados"+chr(60)+"/h1"+chr(62),
+        chr(60)+"h1"+chr(62)+f"Relatório Executivo — Fábrica Autônoma (33 Agentes / 11 Tríades) | {len(vids)} Vídeos Analisados"+chr(60)+"/h1"+chr(62), (chr(60)+"div style='background:#fef3c7;border:1px solid #f59e0b;padding:12px;margin:10px 0;border-radius:6px;color:#92400e;font-weight:bold'"+chr(62)+verificar_lembrete_youtube()+chr(60)+"/div"+chr(62) if verificar_lembrete_youtube() else ""),
         chr(60)+"p"+chr(62)+f"Data/Hora (Brasília): {agora} | Modo: {modo} | Nicho: {nicho} | Radar: {escopo}"+chr(60)+"/p"+chr(62),
         chr(60)+"h2"+chr(62)+"1. Scan Geral (Célula G — Corregedoria)"+chr(60)+"/h2"+chr(62)+t1,
         chr(60)+"h2"+chr(62)+"2. Inteligência Estratégica, TV 2027, A/B e Monetização (33 Agentes — 100% PT-BR)"+chr(60)+"/h2"+chr(62)+t2,
