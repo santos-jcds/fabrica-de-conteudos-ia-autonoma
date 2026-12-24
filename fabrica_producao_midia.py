@@ -136,6 +136,10 @@ def produzir_pacote_revisao_ceo(nicho, capitulos_texto, termo_visual, artigo_htm
         f.write(f"NICHO: {nicho}\nSTATUS: AGUARDANDO REVISAO E APROVACAO DO CEO (VETO/AJUSTE LIBERADO)\n\n" + "\n\n--- PROXIMO CAPITULO ---\n\n".join(capitulos_texto))
     with open("producao_pronta/ARTIGO_SEO_GEO_SCHEMA.html", "w", encoding="utf-8") as f:
         f.write(artigo_html)
+    import shutil as _sh
+    for _src, _dst in [(video_final, "relatorios/VIDEO_MESTRE_REVISAO_CEO.mp4"), ("producao_pronta/ROTEIRO_CAPITULOS_CEO.txt", "relatorios/ROTEIRO_CAPITULOS_CEO.txt"), ("producao_pronta/ARTIGO_SEO_GEO_SCHEMA.html", "relatorios/ARTIGO_SEO_GEO_SCHEMA.html")]:
+        if os.path.exists(_src):
+            _sh.copy2(_src, _dst)
     salvar_pacote_github()
     return {
         "video_mestre": video_final if ok_vid else "Pendente",
