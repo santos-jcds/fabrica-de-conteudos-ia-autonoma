@@ -73,11 +73,12 @@ def renderizar_capitulos_ffmpeg(lista_mp3, lista_clipes, saida_final):
     lista_txt = "producao_pronta/capitulos/lista.txt"
     with open(lista_txt, "w", encoding="utf-8") as f:
         for c in caps_mp4:
-            f.write(f"file '{os.path.basename(c)}'\n")
+            f.write(f"file '{os.path.abspath(c)}'\n")
     subprocess.run([ff, "-y", "-f", "concat", "-safe", "0", "-i", lista_txt, "-c", "copy", saida_final], capture_output=True, check=False)
     return os.path.exists(saida_final) and os.path.getsize(saida_final) > 10000
 
 def gerar_cortes_derivados(video_mestre):
+    ff = obter_ffmpeg()
     os.makedirs("producao_pronta/cortes", exist_ok=True)
     cortes = list()
     if not os.path.exists(video_mestre):
