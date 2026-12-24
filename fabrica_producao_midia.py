@@ -1,3 +1,10 @@
+import shutil
+def obter_ffmpeg():
+    if shutil.which("ffmpeg"):
+        return "ffmpeg"
+    subprocess.run(["pip", "install", "-q", "imageio-ffmpeg"], capture_output=True, check=False)
+    import imageio_ffmpeg
+    return imageio_ffmpeg.get_ffmpeg_exe()
 import os, json, time, subprocess, asyncio, requests
 from datetime import datetime, timezone, timedelta
 import edge_tts
@@ -47,6 +54,7 @@ async def sintetizar_capitulo(texto, saida_mp3, voz="pt-BR-AntonioNeural"):
 
 def renderizar_capitulos_ffmpeg(lista_mp3, lista_clipes, saida_final):
     os.makedirs("producao_pronta/capitulos", exist_ok=True)
+    ff = obter_ffmpeg()
     caps_mp4 = list()
     for idx, mp3 in enumerate(lista_mp3):
         if not os.path.exists(mp3) or os.path.getsize(mp3) == 0:
@@ -54,9 +62,9 @@ def renderizar_capitulos_ffmpeg(lista_mp3, lista_clipes, saida_final):
         cap_out = f"producao_pronta/capitulos/cap_{idx+1}.mp4"
         clipe = lista_clipes[idx % len(lista_clipes)] if lista_clipes else None
         if clipe and os.path.exists(clipe):
-            cmd = ["ffmpeg", "-y", "-stream_loop", "-1", "-i", clipe, "-i", mp3, "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", cap_out]
+            cmd = [ff, "-y", "-stream_loop", "-1", "-i", clipe, "-i", mp3, "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", cap_out]
         else:
-            cmd = ["ffmpeg", "-y", "-f", "lavfi", "-i", "color=c=#0f172a:s=1280x720:r=24", "-i", mp3, "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", cap_out]
+            cmd = [ff, "-y", "-f", "lavfi", "-i", "color=c=#0f172a:s=1280x720:r=24", "-i", mp3, "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", cap_out]
         subprocess.run(cmd, capture_output=True, check=False)
         if os.path.exists(cap_out) and os.path.getsize(cap_out) > 10000:
             caps_mp4.append(cap_out)
@@ -66,7 +74,7 @@ def renderizar_capitulos_ffmpeg(lista_mp3, lista_clipes, saida_final):
     with open(lista_txt, "w", encoding="utf-8") as f:
         for c in caps_mp4:
             f.write(f"file '{os.path.basename(c)}'\n")
-    subprocess.run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", lista_txt, "-c", "copy", saida_final], capture_output=True, check=False)
+    subprocess.run([ff, "-y", "-f", "concat", "-safe", "0", "-i", lista_txt, "-c", "copy", saida_final], capture_output=True, check=False)
     return os.path.exists(saida_final) and os.path.getsize(saida_final) > 10000
 
 def gerar_cortes_derivados(video_mestre):
@@ -77,8 +85,8 @@ def gerar_cortes_derivados(video_mestre):
     for i, inicio in enumerate([0, 45, 90]):
         c_16_9 = f"producao_pronta/cortes/corte_{i+1}_16x9.mp4"
         c_9_16 = f"producao_pronta/cortes/corte_{i+1}_9x16.mp4"
-        subprocess.run(["ffmpeg", "-y", "-ss", str(inicio), "-i", video_mestre, "-t", "35", "-c", "copy", c_16_9], capture_output=True, check=False)
-        subprocess.run(["ffmpeg", "-y", "-ss", str(inicio), "-i", video_mestre, "-t", "35", "-vf", "crop=ih*9/16:ih", "-c:v", "libx264", "-preset", "ultrafast", "-c:a", "aac", c_9_16], capture_output=True, check=False)
+        subprocess.run([ff, "-y", "-ss", str(inicio), "-i", video_mestre, "-t", "35", "-c", "copy", c_16_9], capture_output=True, check=False)
+        subprocess.run([ff, "-y", "-ss", str(inicio), "-i", video_mestre, "-t", "35", "-vf", "crop=ih*9/16:ih", "-c:v", "libx264", "-preset", "ultrafast", "-c:a", "aac", c_9_16], capture_output=True, check=False)
         if os.path.exists(c_16_9):
             cortes.append(c_16_9)
         if os.path.exists(c_9_16):
