@@ -45,27 +45,29 @@ def chamar_ia(prompt):
     erros = []
     if qk:
         try:
-            u_groq = base64.b64decode("aHR0cHM6Ly9hcGkuZ3JvcS5jb20vb3BlbmFpL3YxL2NoYXQvY29tcGxldGlvbnM=").decode()
-            r = requests.post(u_groq, headers={"Authorization": f"Bearer {qk}", "Content-Type": "application/json"}, json={"model": "llama-3.3-70b-versatile", "messages": [{"role": "user", "content": prompt}], "temperature": 0.6}, timeout=75)
-            if r.status_code == 200:
-                txt = r.json().get("choices", [{}])[0].get("message", {}).get("content", "")
-                if len(txt.strip()) > 60:
-                    return txt.strip(), "Groq (Llama-3.3-70B)"
-            erros.append(f"Groq HTTP {r.status_code}")
+            u_g = base64.b64decode("aHR0cHM6Ly9hcGkuZ3JvcS5jb20vb3BlbmFpL3YxL2NoYXQvY29tcGxldGlvbnM=").decode()
+            for m_q in ["llama-3.3-70b-versatile", "llama-3.1-8b-instant", "mixtral-8x7b-32768"]:
+                r = requests.post(u_g, headers={"Authorization": f"Bearer {qk}", "Content-Type": "application/json"}, json={"model": m_q, "messages": [{"role": "user", "content": prompt}], "temperature": 0.6}, timeout=75)
+                if r.status_code == 200:
+                    txt = r.json().get("choices", [{}])[0].get("message", {}).get("content", "")
+                    if len(txt.strip()) > 60:
+                        return txt.strip(), f"Groq ({m_q})"
+                erros.append(f"Groq-{m_q}:{r.status_code}-{r.text[:80]}")
         except Exception as e:
-            erros.append(f"Groq {type(e).__name__}")
+            erros.append(f"GroqExc:{e}")
     if gk:
         try:
-            u_gem = base64.b64decode("aHR0cHM6Ly9nZW5lcmF0aXZlbGFuZ3VhZ2UuZ29vZ2xlYXBpcy5jb20vdjFiZXRhL21vZGVscy9nZW1pbmktMi41LWZsYXNoOmdlbmVyYXRlQ29udGVudD9rZXk9").decode() + gk
-            r = requests.post(u_gem, json={"contents": [{"parts": [{"text": prompt}]}]}, timeout=75)
-            if r.status_code == 200:
-                txt = r.json().get("candidates", [{}])[0].get("content", {}).get("parts", [{}])[0].get("text", "")
-                if len(txt.strip()) > 60:
-                    return txt.strip(), "Gemini (2.5-Flash)"
-            erros.append(f"Gemini HTTP {r.status_code}")
+            b_gem = base64.b64decode("aHR0cHM6Ly9nZW5lcmF0aXZlbGFuZ3VhZ2UuZ29vZ2xlYXBpcy5jb20vdjFiZXRhL21vZGVscy8=").decode()
+            for m_g in ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash-latest"]:
+                r = requests.post(f"{b_gem}{m_g}:generateContent?key={gk}", json={"contents": [{"parts": [{"text": prompt}]}]}, timeout=75)
+                if r.status_code == 200:
+                    txt = r.json().get("candidates", [{}])[0].get("content", {}).get("parts", [{}])[0].get("text", "")
+                    if len(txt.strip()) > 60:
+                        return txt.strip(), f"Gemini ({m_g})"
+                erros.append(f"Gem-{m_g}:{r.status_code}-{r.text[:80]}")
         except Exception as e:
-            erros.append(f"Gemini {type(e).__name__}")
-    return "", "FALHA_API (" + ", ".join(erros) + ")"
+            erros.append(f"GemExc:{e}")
+    return "", "FALHA_API (" + " | ".join(erros[:3]) + ")"
 
 def main():
     os.makedirs("relatorios", exist_ok=True)
