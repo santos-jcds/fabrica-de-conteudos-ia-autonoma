@@ -1,14 +1,16 @@
-import os as _os, json as _js
+import os as _os, json as _js, urllib.request as _ur
+_o = {}
 if _os.path.exists("relatorios/ORDEM_CEO_ATIVA.json"):
     try:
         _o = _js.load(open("relatorios/ORDEM_CEO_ATIVA.json", "r", encoding="utf-8"))
-        if _o.get("nicho"): _os.environ["NICHO_ALVO"] = _o["nicho"]
-        if _o.get("mercados"): _os.environ["MERCADOS_ALVO"] = _o["mercados"]
-        if _o.get("pauta"): _os.environ["PAUTA_DIRETA"] = _o["pauta"]
-        _os.remove("relatorios/ORDEM_CEO_ATIVA.json")
     except Exception:
         pass
-from fabrica_producao_midia import verificar_lembrete_youtube, produzir_pacote_revisao_ceo
+if _o.get("nicho"):
+    _os.environ["NICHO_ALVO"] = _o["nicho"].strip()
+if _o.get("mercados"):
+    _os.environ["MERCADOS_ALVO"] = _o["mercados"].strip()
+if _o.get("pauta"):
+    _os.environ["PAUTA_DIRETA"] = _o["pauta"].strip()
 import os, json, time, subprocess, asyncio, requests
 from datetime import datetime, timezone, timedelta
 import pandas as pd
@@ -152,10 +154,10 @@ async def gerar_voz(txt, path):
 def main():
     os.makedirs("relatorios", exist_ok=True)
     os.makedirs("saida_midia", exist_ok=True)
-    nicho = os.getenv("NICHO_CEO", "").strip() or "Tendências Globais"
+    nicho = os.getenv("NICHO_CEO", "").strip() or os.getenv("NICHO_ALVO") or "Tendências Globais"
     pauta = os.getenv("PAUTA_CEO", "").strip()
     merc = os.getenv("MERCADOS_CEO", "").strip()
-    escopo = merc or "Global Amplo (Américas, Europa, Ásia e Brasil)"
+    escopo = merc or os.getenv("MERCADOS_ALVO") or "Global Amplo (Américas, Europa, Ásia e Brasil)"
     modo = "ALTA (Comando CEO)" if pauta else "AUTÔNOMA (24/7)"
 
     scan = celula_g_scan()
