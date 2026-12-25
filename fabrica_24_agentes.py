@@ -68,7 +68,7 @@ def chamar_ia_validada(prompt):
         try:
             b_g = base64.b64decode("aHR0cHM6Ly9nZW5lcmF0aXZlbGFuZ3VhZ2UuZ29vZ2xlYXBpcy5jb20vdjFiZXRh").decode()
             rm = requests.get(f"{b_g}/models?key={gk}", timeout=20)
-            mods_g = [m["name"].replace("models/", "") for m in rm.json().get("models", []) if "generateContent" in m.get("supportedGenerationMethods", []) and "flash" in m["name"]] if rm.status_code == 200 else ["gemini-2.5-flash", "gemini-2.0-flash"]
+            mods_g = [m["name"].replace("models/", "") for m in rm.json().get("models", []) if "generateContent" in m.get("supportedGenerationMethods", []) and "flash" in m["name"]] if rm.status_code == 200 else ["gemini-2.5-flash", "gemini-2.5-flash"]
             for m_g in dict.fromkeys(mods_g[:4]):
                 r = requests.post(f"{b_g}/models/{m_g}:generateContent?key={gk}", json={"contents": [{"parts": [{"text": prompt}]}]}, timeout=75)
                 if r.status_code == 200:
