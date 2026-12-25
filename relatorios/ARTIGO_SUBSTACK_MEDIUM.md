@@ -1,5 +1,5 @@
-# Tecnologia, Inteligencia Artificial e Produtividade
+# Nao especificado pelo CEO
 
-Tecnologia, Inteligencia Artificial e Produtividade - Guia Estrategico (Conforme Escopo Definido pelo CEO)
+Erro de Geracao - Nao especificado pelo CEO
 
-Analise de demanda e tendencias mapeada para Tecnologia, Inteligencia Artificial e Produtividade (Conforme Escopo Definido pelo CEO).
+A API de IA nao retornou conteudo valido.
