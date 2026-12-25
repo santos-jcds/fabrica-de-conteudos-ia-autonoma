@@ -2,6 +2,20 @@ import os, json, re, time, requests
 from datetime import datetime, timezone, timedelta
 from fabrica_producao_midia import produzir_pacote_revisao_ceo, verificar_lembrete_youtube
 
+_T_ETAPA = time.time()
+_TEMPOS_CEL = {}
+def marcar_celula(idx, nome, concluir_anterior=None):
+    global _T_ETAPA
+    agora = time.time()
+    if concluir_anterior:
+        _TEMPOS_CEL[concluir_anterior] = round(agora - _T_ETAPA, 1)
+    _T_ETAPA = agora
+    try:
+        w_host = ".".join(["fabrica-api-ceo", "santos-jcds", "workers", "dev"])
+        requests.post(f"https://{w_host}/progresso", json={"etapa": idx, "nome": nome, "tempos": _TEMPOS_CEL}, timeout=5)
+    except Exception:
+        pass
+
 def ler_ordem_ceo():
     ordem = {}
     try:
@@ -70,7 +84,9 @@ Gere uma entrega profunda e detalhada em JSON puro (sem crases markdown), conten
 8. "artigo_html": artigo completo e profundo em HTML (<h1>, <h2>, <p>, <ul>, <li>) com minimo de 450 palavras otimizado para SEO e GEO (Answer-First).
 Responda SOMENTE o JSON valido."""
 
+    marcar_celula(1, "Nivel 0 & Celula A (Conselho + Radar Global)")
     bruto, motor_usado = chamar_ia(prompt_completo)
+    marcar_celula(3, "Celulas B, C & E (Roteiro, Transcriacao e Artigo)", "N0_A_Radar")
     bruto = re.sub(r"^```json\s*|\s*```$", "", bruto.strip())
     ia_ok = False
     try:
@@ -94,7 +110,9 @@ Responda SOMENTE o JSON valido."""
     caps_list = dados["capitulos"]
     termos_pix = dados["termos_visuais"]
     art_html = dados["artigo_html"]
+    marcar_celula(5, "Celula D (Voz Neural, Clipes MP4 e Legendas 1080p)", "B_C_E_Texto")
     pacote = produzir_pacote_revisao_ceo(nicho, caps_list, termos_pix, art_html)
+    marcar_celula(8, "Celula G & H1/H2/I (Corregedoria Geral e KPIs)", "D_Midia_Video")
 
     conformidade_ok = ia_ok and (nicho_in == "" or nicho_in.lower() in nicho.lower()) and (merc_in == "" or merc_in.lower() in escopo.lower()) and pacote.get("tamanho_mb", 0) > 0
     classe_aud = "ok" if conformidade_ok else "err"
@@ -137,6 +155,7 @@ table{{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}} th,t
 
     with open("relatorios/Relatorio_Executivo_24_Agentes.html", "w", encoding="utf-8") as f:
         f.write(html_rel)
+    marcar_celula(11, "Concluido (100% Auditado)", "G_H_I_Final")
     print("RELATORIO EXECUTIVO RICO GERADO:", nicho, "|", escopo, "| IA_OK:", ia_ok)
 
 if __name__ == "__main__":
