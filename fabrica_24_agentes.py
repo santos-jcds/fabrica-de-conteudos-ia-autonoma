@@ -11,7 +11,7 @@ def marcar_celula(idx, nome, concluir_anterior=None):
         _TEMPOS_CEL[concluir_anterior] = round(agora - _T_ETAPA, 1)
     _T_ETAPA = agora
     try:
-        w_host = ".".join(["fabrica-api-ceo", "santos-jcds", "workers", "dev"])
+        w_host = "fabrica-api-ceo.santos-jcds.workers.dev"
         requests.post(f"https://{w_host}/progresso", json={"etapa": idx, "nome": nome, "tempos": _TEMPOS_CEL}, timeout=5)
     except Exception:
         pass
