@@ -192,6 +192,22 @@ Responda OBRIGATORIAMENTE usando exatamente estas etiquetas (sem JSON, apenas te
     marcar_celula(10, "Celula I - Monetizacao & Funis (Agentes 31-33)", "C9")
     time.sleep(0.5)
     marcar_celula(11, "Concluido - Todas as 11 Triades 100% Auditadas", "C10")
+    caps_html = "".join(f"<div class='card'><h3>Capítulo {i+1}</h3><p>{c}</p></div>" for i, c in enumerate(caps_list))
+    cor_badge = "#10b981" if todas_ok else "#ef4444"
+    html_rel = f"""<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Relatório Executivo — Fábrica Autônoma (33 Agentes)</title>
+    <style>body{{font-family:Segoe UI,Arial,sans-serif;background:#0b1120;color:#e2e8f0;padding:24px;line-height:1.6}}
+    .badge{{background:{cor_badge};color:#052e16;font-weight:700;padding:12px 16px;border-radius:8px;margin-bottom:20px}}
+    .card{{background:#111827;border:1px solid #1f2937;border-radius:10px;padding:16px;margin-bottom:14px}}
+    h1,h2,h3{{color:#38bdf8}}</style></head><body>
+    <h1>Relatório Executivo Integral — 33 Agentes / 11 Tríades</h1>
+    <div class="badge">{texto_aud}</div>
+    <div class="card"><h2>Micro-Nicho & Escopo</h2><p><strong>Nicho:</strong> {nicho} | <strong>Mercados:</strong> {escopo}</p></div>
+    <div class="card"><h2>Nível 0 — Tese Executiva do Conselho</h2><p>{dados['tese_conselho']}</p></div>
+    <div class="card"><h2>Célula A — Radar Global & Tendências</h2><p>{dados['radar_tendencias']}</p></div>
+    <h2>Célula B — Roteiro Estruturado em Capítulos</h2>{caps_html}
+    <div class="card"><h2>Célula C — Transcriação Cultural (PT / ES / EN)</h2><p>{dados['transcriacao_en_es']}</p></div>
+    <div class="card"><h2>Células H1 / H2 / I — Algoritmos, CTR & Monetização</h2><p>{dados['algoritmos_ctr_monetizacao']}</p></div>
+    </body></html>"""
     with open("relatorios/Relatorio_Executivo_24_Agentes.html", "w", encoding="utf-8") as f:
         f.write(html_rel)
     marcar_celula(11, "Concluido (100% Auditado)", "G_H_I_Final")
