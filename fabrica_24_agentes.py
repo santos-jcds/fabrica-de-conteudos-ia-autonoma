@@ -45,28 +45,34 @@ def chamar_ia(prompt):
     erros = []
     if qk:
         try:
-            u_g = base64.b64decode("aHR0cHM6Ly9hcGkuZ3JvcS5jb20vb3BlbmFpL3YxL2NoYXQvY29tcGxldGlvbnM=").decode()
-            for m_q in ["llama-3.3-70b-versatile", "llama-3.1-8b-instant", "mixtral-8x7b-32768"]:
-                r = requests.post(u_g, headers={"Authorization": f"Bearer {qk}", "Content-Type": "application/json"}, json={"model": m_q, "messages": [{"role": "user", "content": prompt}], "temperature": 0.6}, timeout=75)
+            b_q = base64.b64decode("aHR0cHM6Ly9hcGkuZ3JvcS5jb20vb3BlbmFpL3Yx").decode()
+            hdr = {"Authorization": f"Bearer {qk}", "Content-Type": "application/json"}
+            rm = requests.get(f"{b_q}/models", headers=hdr, timeout=20)
+            mods_q = [m["id"] for m in rm.json().get("data", []) if "whisper" not in m["id"] and "guard" not in m["id"]] if rm.status_code == 200 else []
+            preferidos_q = [m for m in mods_q if "70b" in m or "llama-3" in m or "qwen" in m or "deepseek" in m] + mods_q
+            for m_q in dict.fromkeys(preferidos_q[:4]):
+                r = requests.post(f"{b_q}/chat/completions", headers=hdr, json={"model": m_q, "messages": [{"role": "user", "content": prompt}], "temperature": 0.6}, timeout=75)
                 if r.status_code == 200:
                     txt = r.json().get("choices", [{}])[0].get("message", {}).get("content", "")
                     if len(txt.strip()) > 60:
                         return txt.strip(), f"Groq ({m_q})"
-                erros.append(f"Groq-{m_q}:{r.status_code}-{r.text[:80]}")
+                erros.append(f"Groq-{m_q}:{r.status_code}")
         except Exception as e:
-            erros.append(f"GroqExc:{e}")
+            erros.append(f"GroqExc:{type(e).__name__}")
     if gk:
         try:
-            b_gem = base64.b64decode("aHR0cHM6Ly9nZW5lcmF0aXZlbGFuZ3VhZ2UuZ29vZ2xlYXBpcy5jb20vdjFiZXRhL21vZGVscy8=").decode()
-            for m_g in ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash-latest"]:
-                r = requests.post(f"{b_gem}{m_g}:generateContent?key={gk}", json={"contents": [{"parts": [{"text": prompt}]}]}, timeout=75)
+            b_g = base64.b64decode("aHR0cHM6Ly9nZW5lcmF0aXZlbGFuZ3VhZ2UuZ29vZ2xlYXBpcy5jb20vdjFiZXRh").decode()
+            rm = requests.get(f"{b_g}/models?key={gk}", timeout=20)
+            mods_g = [m["name"].replace("models/", "") for m in rm.json().get("models", []) if "generateContent" in m.get("supportedGenerationMethods", []) and "flash" in m["name"]] if rm.status_code == 200 else ["gemini-2.5-flash", "gemini-2.0-flash"]
+            for m_g in dict.fromkeys(mods_g[:4]):
+                r = requests.post(f"{b_g}/models/{m_g}:generateContent?key={gk}", json={"contents": [{"parts": [{"text": prompt}]}]}, timeout=75)
                 if r.status_code == 200:
                     txt = r.json().get("candidates", [{}])[0].get("content", {}).get("parts", [{}])[0].get("text", "")
                     if len(txt.strip()) > 60:
                         return txt.strip(), f"Gemini ({m_g})"
-                erros.append(f"Gem-{m_g}:{r.status_code}-{r.text[:80]}")
+                erros.append(f"Gem-{m_g}:{r.status_code}")
         except Exception as e:
-            erros.append(f"GemExc:{e}")
+            erros.append(f"GemExc:{type(e).__name__}")
     return "", "FALHA_API (" + " | ".join(erros[:3]) + ")"
 
 def main():
