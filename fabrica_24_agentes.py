@@ -40,7 +40,7 @@ def chamar_ia(prompt):
             try:
                 h_gem = ".".join(["generativelanguage", "googleapis", "com"])
                 u = f"https://{h_gem}/v1beta/models/{mod}:generateContent?key={gk}"
-                r = requests.post(u, json={"contents": [{"parts": [{"text": prompt}]}]}, timeout=75).json()
+                r = requests.post(u, json={"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"responseMimeType": "application/json"}}, timeout=75).json()
                 txt = r.get("candidates", [{}])[0].get("content", {}).get("parts", [{}])[0].get("text", "")
                 if len(txt.strip()) > 60:
                     return txt.strip(), f"Gemini ({mod})"
