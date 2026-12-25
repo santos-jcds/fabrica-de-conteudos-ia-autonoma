@@ -87,7 +87,7 @@ DADOS EXATOS DA SOLICITACAO DO CEO:
 - Area Geografica / Mercados: {escopo}
 - Detalhes / Canal-Alvo / Ordem Direta: {pauta_in or 'Nenhum detalhe adicional'}
 
-Gere uma entrega profunda e detalhada em JSON puro (sem crases markdown), contendo:
+DIRETRIZ SOBERANA (5 PILARES & MICRO-NICHOS): (1) Mergulhe sempre nos MICRO-NICHOS especificos (maiores dores, retencao e conversao); (2) Na remodelagem de referencias virais, trabalhe sobre os 5 pilares (Micro-Nicho, Roteiro/Narrativa, Comunicacao/Voz, Emocao e Estetica Visual): renove 2 de 5 pilares (Roteiro/Fatos proprios + Estetica Visual) em videos informativos/curiosidades, e renove 3 de 5 pilares (Trama inedita + Comunicacao/Voz + Estetica Visual) em historias/shorts narrativos, preservando sempre o gancho e a engenharia de retencao. Gere uma entrega profunda e detalhada em JSON puro (sem crases markdown), contendo:
 1. "tese_conselho": paragrafo executivo denso (minimo 80 palavras) com o posicionamento central para {nicho} em {escopo};
 2. "radar_tendencias": analise detalhada de mercado (minimo 150 palavras) cobrindo dores reais, subnichos lucrativos, formatos em alta e oportunidades especificas em {escopo};
 3. "titulo_video": titulo magnetico de alto CTR;
@@ -140,6 +140,40 @@ Responda SOMENTE o JSON valido."""
     marcar_celula(10, "Celula I - Monetizacao & Funis (Agentes 31-33)", "C9")
     time.sleep(0.6)
     marcar_celula(11, "Concluido - Todas as 11 Triades Auditadas", "C10")
+    html_rel = f"""<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><title>Relatorio Executivo - 33 Agentes</title>
+<style>body{{font-family:'Segoe UI',Arial,sans-serif;background:#0f172a;color:#1e293b;padding:24px;line-height:1.65}}
+.wrap{{max-width:1060px;margin:auto;background:#ffffff;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35)}}
+.hdr{{background:linear-gradient(135deg,#0f172a,#1e3a8a);color:#f8fafc;padding:26px 30px;border-bottom:4px solid #38bdf8}}
+.hdr h1{{margin:0 0 8px 0;font-size:22px}} .meta{{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:14px;background:rgba(15,23,42,.55);padding:12px;border-radius:8px;font-size:13px}}
+.body{{padding:28px 30px}} .ok{{background:#dcfce7;color:#166534;border-left:5px solid #16a34a;padding:12px 16px;border-radius:8px;font-weight:bold;margin-bottom:18px}}
+.err{{background:#fee2e2;color:#991b1b;border-left:5px solid #dc2626;padding:12px 16px;border-radius:8px;font-weight:bold;margin-bottom:18px}}
+.yt{{background:#fef3c7;color:#92400e;border-left:5px solid #f59e0b;padding:12px 16px;border-radius:8px;font-weight:bold;margin-bottom:18px}}
+.card{{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:18px;margin-bottom:18px}}
+h2{{color:#0f172a;margin-top:0;font-size:17px;border-bottom:2px solid #cbd5e1;padding-bottom:6px}}
+table{{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}} th,td{{border:1px solid #cbd5e1;padding:9px;text-align:left}} th{{background:#e2e8f0}}</style></head>
+<body><div class="wrap"><div class="hdr">
+<h1>Relatorio Executivo de Inteligencia - Fabrica Autonoma (33 Agentes / 11 Triades)</h1>
+<div class="meta">
+<div><strong>Data/Hora:</strong> {agora_br}</div>
+<div><strong>Modo de Operacao:</strong> {tipo_cmd}</div>
+<div><strong>Nicho Solicitado:</strong> {nicho}</div>
+<div><strong>Area Geografica:</strong> {escopo}</div>
+</div></div><div class="body">
+<div class="{classe_aud}">{texto_aud}</div>
+{f'<div class="yt">{lembrete_yt}</div>' if lembrete_yt else ''}
+<div class="card"><h2>1. Parecer Executivo do Conselho (Nivel 0 - Agentes 1-3)</h2><p>{dados['tese_conselho']}</p></div>
+<div class="card"><h2>2. Inteligencia de Mercado &amp; Micro-Nichos Lucrativos (Celula A - Agentes 4-6)</h2><p>{dados['radar_tendencias']}</p></div>
+<div class="card"><h2>3. Roteiro Autoral (Matriz 5 Pilares - 2 ou 3 Renovados) &amp; Transcriacao (Celulas B, C e D)</h2>
+<p><strong>Titulo Sugerido (Alto CTR):</strong> {dados['titulo_video']}</p>
+{''.join(f'<p><strong>Capitulo {i+1}:</strong> {c}</p>' for i, c in enumerate(caps_list))}
+<p><strong>Transcriacao Cultural (Ingles N-AM / Espanhol LATAM):</strong> {dados['transcriacao_en_es']}</p></div>
+<div class="card"><h2>4. Algoritmos, Thumbnails A/B, BI &amp; Monetizacao (Celulas F, H1, H2 e I)</h2>
+<p>{dados['algoritmos_ctr_monetizacao']}</p>
+<table><tr><th>Entregavel Retido para Revisao do CEO</th><th>Especificacao Tecnica</th><th>Status</th></tr>
+<tr><td>Video Mestre Full HD (1080p)</td><td>{pacote['video_mestre']} ({pacote['tamanho_mb']} MB) + {pacote['total_cortes']} cortes</td><td>Retido - Aguardando Aprovacao CEO</td></tr>
+<tr><td>Artigo SEO/GEO + Substack/MD + Word</td><td>HTML + Markdown (.md) + DOCX editavel</td><td>Retido - Aguardando Aprovacao CEO</td></tr></table></div>
+</div></div></body></html>"""
     with open("relatorios/Relatorio_Executivo_24_Agentes.html", "w", encoding="utf-8") as f:
         f.write(html_rel)
     marcar_celula(11, "Concluido (100% Auditado)", "G_H_I_Final")
