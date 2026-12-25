@@ -168,7 +168,7 @@ def main():
     nicho = _nicho_ceo if _nicho_ceo else "Tendencias Globais"
     pauta = os.getenv("PAUTA_CEO", "").strip()
     merc = os.getenv("MERCADOS_CEO", "").strip()
-    escopo = merc or os.getenv("MERCADOS_ALVO") or "{_merc_ceo or 'Global Amplo (Américas, Europa, Ásia e Brasil)'}"
+    escopo = merc or os.getenv("MERCADOS_ALVO") or (_merc_ceo or "Global Amplo (Américas, Europa, Ásia e Brasil)")
     modo = "ALTA (Comando CEO)" if pauta else "AUTÔNOMA (24/7)"
 
     scan = celula_g_scan()
