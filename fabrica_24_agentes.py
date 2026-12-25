@@ -12,7 +12,7 @@ def marcar_celula(idx, nome, concluir_anterior=None):
     _T_ETAPA = agora
     try:
         w_host = "fabrica-api-ceo.santos-jcds.workers.dev"
-        requests.post(f"https://{w_host}/progresso", json={"etapa": idx, "nome": nome, "tempos": _TEMPOS_CEL}, timeout=5)
+        requests.post(f"https://{w_host}/progresso", headers={"User-Agent": "Fabrica-CEO/1.0"}, json={"etapa": idx, "nome": nome, "tempos": _TEMPOS_CEL}, timeout=5)
     except Exception:
         pass
 
