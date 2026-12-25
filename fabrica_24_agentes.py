@@ -49,7 +49,7 @@ def chamar_ia(prompt):
             hdr = {"Authorization": f"Bearer {qk}", "Content-Type": "application/json"}
             rm = requests.get(f"{b_q}/models", headers=hdr, timeout=20)
             mods_q = [m["id"] for m in rm.json().get("data", []) if "whisper" not in m["id"] and "guard" not in m["id"]] if rm.status_code == 200 else []
-            preferidos_q = [m for m in mods_q if "70b" in m or "llama-3" in m or "qwen" in m or "deepseek" in m] + mods_q
+            preferidos_q = [m for m in mods_q if "llama" in m or "gemma" in m] + [m for m in mods_q if "qwen" not in m] + mods_q
             for m_q in dict.fromkeys(preferidos_q[:4]):
                 r = requests.post(f"{b_q}/chat/completions", headers=hdr, json={"model": m_q, "messages": [{"role": "user", "content": prompt}], "temperature": 0.6}, timeout=75)
                 if r.status_code == 200:
@@ -106,7 +106,7 @@ Responda SOMENTE o JSON valido."""
 
     bruto, motor_usado = chamar_ia(prompt_completo)
     marcar_celula(2, "Celula B - Roteiros TV (Agentes 7-9)", "C1")
-    bruto = re.sub(r"^```json\s*|\s*```$", "", bruto.strip())
+    bruto = re.sub(r"<think>[\s\S]*?</think>", "", bruto).strip(); bruto = re.sub(r"^```json\s*|\s*```$", "", bruto).strip()
     ia_ok = False
     try:
         dados = json.loads(bruto)
