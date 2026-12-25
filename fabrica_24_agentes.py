@@ -35,28 +35,33 @@ def ler_ordem_ceo():
 def chamar_ia(prompt):
     gk = os.getenv("GEMINI_API_KEY", "").strip()
     qk = os.getenv("GROQ_API_KEY", "").strip()
+    erros = []
+    if qk:
+        try:
+            h_groq = ".".join(["api", "groq", "com"])
+            u = f"https://{h_groq}/openai/v1/chat/completions"
+            r = requests.post(u, headers={"Authorization": f"Bearer {qk}", "Content-Type": "application/json"}, json={"model": "llama-3.3-70b-versatile", "messages": [{"role": "user", "content": prompt}], "temperature": 0.6}, timeout=75)
+            if r.status_code == 200:
+                txt = r.json().get("choices", [{}])[0].get("message", {}).get("content", "")
+                if len(txt.strip()) > 60:
+                    return txt.strip(), "Groq (Llama-3.3-70B)"
+            erros.append(f"Groq HTTP {r.status_code}")
+        except Exception as e:
+            erros.append(f"Groq {type(e).__name__}")
     if gk:
         for mod in ["gemini-2.5-flash", "gemini-2.0-flash"]:
             try:
                 h_gem = ".".join(["generativelanguage", "googleapis", "com"])
                 u = f"https://{h_gem}/v1beta/models/{mod}:generateContent?key={gk}"
-                r = requests.post(u, json={"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"responseMimeType": "application/json"}}, timeout=75).json()
-                txt = r.get("candidates", [{}])[0].get("content", {}).get("parts", [{}])[0].get("text", "")
-                if len(txt.strip()) > 60:
-                    return txt.strip(), f"Gemini ({mod})"
-            except Exception:
-                pass
-    if qk:
-        try:
-            h_groq = ".".join(["api", "groq", "com"])
-            u = f"https://{h_groq}/openai/v1/chat/completions"
-            r = requests.post(u, headers={"Authorization": f"Bearer {qk}"}, json={"model": "llama-3.3-70b-versatile", "messages": [{"role": "user", "content": prompt}]}, timeout=75).json()
-            txt = r.get("choices", [{}])[0].get("message", {}).get("content", "")
-            if len(txt.strip()) > 60:
-                return txt.strip(), "Groq (Llama-3.3-70B)"
-        except Exception:
-            pass
-    return "", "FALHA_API"
+                r = requests.post(u, json={"contents": [{"parts": [{"text": prompt}]}]}, timeout=75)
+                if r.status_code == 200:
+                    txt = r.json().get("candidates", [{}])[0].get("content", {}).get("parts", [{}])[0].get("text", "")
+                    if len(txt.strip()) > 60:
+                        return txt.strip(), f"Gemini ({mod})"
+                erros.append(f"{mod} HTTP {r.status_code}")
+            except Exception as e:
+                erros.append(f"{mod} {type(e).__name__}")
+    return "", "FALHA_API (" + ", ".join(erros) + ")"
 
 def main():
     os.makedirs("relatorios", exist_ok=True)
