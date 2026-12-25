@@ -1,3 +1,13 @@
+import os as _os, json as _js
+if _os.path.exists("relatorios/ORDEM_CEO_ATIVA.json"):
+    try:
+        _o = _js.load(open("relatorios/ORDEM_CEO_ATIVA.json", "r", encoding="utf-8"))
+        if _o.get("nicho"): _os.environ["NICHO_ALVO"] = _o["nicho"]
+        if _o.get("mercados"): _os.environ["MERCADOS_ALVO"] = _o["mercados"]
+        if _o.get("pauta"): _os.environ["PAUTA_DIRETA"] = _o["pauta"]
+        _os.remove("relatorios/ORDEM_CEO_ATIVA.json")
+    except Exception:
+        pass
 from fabrica_producao_midia import verificar_lembrete_youtube, produzir_pacote_revisao_ceo
 import os, json, time, subprocess, asyncio, requests
 from datetime import datetime, timezone, timedelta
