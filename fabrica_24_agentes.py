@@ -151,13 +151,24 @@ def radar_global(nicho_pt, merc_pt):
 async def gerar_voz(txt, path):
     await edge_tts.Communicate(txt, "pt-BR-AntonioNeural").save(path)
 
+
+_ordem_ceo = {}
+if os.path.exists("relatorios/ORDEM_CEO_ATIVA.json"):
+    try:
+        _ordem_ceo = json.load(open("relatorios/ORDEM_CEO_ATIVA.json", "r", encoding="utf-8"))
+    except Exception:
+        pass
+_nicho_ceo = (_ordem_ceo.get("nicho") or os.getenv("NICHO_ALVO") or "").strip()
+_merc_ceo = (_ordem_ceo.get("mercados") or os.getenv("MERCADOS_ALVO") or "").strip()
+_pauta_ceo = (_ordem_ceo.get("pauta") or os.getenv("PAUTA_DIRETA") or "").strip()
+
 def main():
     os.makedirs("relatorios", exist_ok=True)
     os.makedirs("saida_midia", exist_ok=True)
-    nicho = os.getenv("NICHO_CEO", "").strip() or os.getenv("NICHO_ALVO") or "Tendências Globais"
+    nicho = _nicho_ceo if _nicho_ceo else "Tendencias Globais"
     pauta = os.getenv("PAUTA_CEO", "").strip()
     merc = os.getenv("MERCADOS_CEO", "").strip()
-    escopo = merc or os.getenv("MERCADOS_ALVO") or "Global Amplo (Américas, Europa, Ásia e Brasil)"
+    escopo = merc or os.getenv("MERCADOS_ALVO") or "{_merc_ceo or 'Global Amplo (Américas, Europa, Ásia e Brasil)'}"
     modo = "ALTA (Comando CEO)" if pauta else "AUTÔNOMA (24/7)"
 
     scan = celula_g_scan()
