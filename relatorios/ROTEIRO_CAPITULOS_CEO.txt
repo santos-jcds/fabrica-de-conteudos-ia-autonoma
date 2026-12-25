@@ -1,4 +1,4 @@
-NICHO: Nao especificado pelo CEO
+NICHO: Religiosidade
 STATUS: AGUARDANDO REVISAO E APROVACAO DO CEO (VETO/AJUSTE LIBERADO)
 
 Capitulo 1: Falha na geracao profunda pela IA.

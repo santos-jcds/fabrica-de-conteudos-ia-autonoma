@@ -1,5 +1,5 @@
-# Nao especificado pelo CEO
+# Religiosidade
 
-Erro de Geracao - Nao especificado pelo CEO
+Erro de Geracao - Religiosidade
 
 A API de IA nao retornou conteudo valido.
