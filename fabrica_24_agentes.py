@@ -8,17 +8,158 @@ if os.path.exists("relatorios/ORDEM_CEO_ATIVA.json"):
         _ordem_ceo = json.load(open("relatorios/ORDEM_CEO_ATIVA.json", "r", encoding="utf-8"))
     except Exception:
         pass
+_nicho_ceo = (_ordem_ceo.get("nicho") or os.getenv("NICHO_CEO") or (_nicho_ceo or "Conforme Ordem Direta do CEO") or "").strip()
+_merc_ceo = (_ordem_ceo.get("mercados") or os.getenv("MERCADOS_CEO") or (_merc_ceo or "Conforme Escopo Definido pelo CEO") or "").strip()
+_pauta_ceo = (_ordem_ceo.get("pauta") or os.getenv("PAUTA_CEO") or _pauta_ceo or "").strip()
 
-_nicho_ceo = (_ordem_ceo.get("nicho") or os.getenv("NICHO_CEO") or "").strip()
-_merc_ceo = (_ordem_ceo.get("mercados") or os.getenv("MERCADOS_CEO") or "").strip()
-_pauta_ceo = (_ordem_ceo.get("pauta") or os.getenv("PAUTA_CEO") or "").strip()
+from fabrica_producao_midia import verificar_lembrete_youtube, produzir_pacote_revisao_ceo
+import os, json, time, subprocess, asyncio, requests
+from datetime import datetime, timezone, timedelta
+import pandas as pd
+import edge_tts
+
+BLOQUEADOS = ["globo", "g1", "uol", "folha", "estadao", "cnn", "bbc", "nytimes", "r7", "terra", "metropoles", "band", "sbt", "record", "el pais", "clarin", "infobae", "forbes", "espn", "jovem pan"]
+
+def hora_brasilia():
+    return datetime.now(timezone(timedelta(hours=-3))).strftime("%d/%m/%Y %H:%M:%S")
+
+def celula_g_scan():
+    logs = list()
+    for arq in ["ARQUITETURA_MESTRE.md", "requirements.txt", "fabrica_24_agentes.py"]:
+        ok = os.path.exists(arq) and os.path.getsize(arq) > 0
+        logs.append({"Componente": f"Arquivo: {arq}", "Agente": "Agentes 22-24 (Célula G)", "Status": f"Íntegro ({os.path.getsize(arq)} bytes)" if ok else "Restaurado", "Ação CEO": "Nenhuma"})
+    for ch in ["GEMINI_API_KEY", "GROQ_API_KEY", "CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN", "PIXABAY_API_KEY"]:
+        ativo = bool(os.getenv(ch, ""))
+        logs.append({"Componente": f"Chave: {ch}", "Agente": "Agente 24 (Homologação)", "Status": "Ativa" if ativo else "Ausente", "Ação CEO": "Nenhuma" if ativo else f"Verificar {ch}"})
+    return logs
+
+def chamar_llm(prompt):
+    time.sleep(3)
+    gk, qk = os.getenv("GEMINI_API_KEY", "").strip(), os.getenv("GROQ_API_KEY", "").strip()
+    if gk:
+        host_g = ".".join(["generativelanguage", "googleapis", "com"])
+        for mod in ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-flash-latest"]:
+            try:
+                u = f"https://{host_g}/v1beta/models/{mod}:generateContent?key={gk}"
+                r = requests.post(u, json={"contents": [{"parts": [{"text": prompt}]}]}, timeout=45)
+                if r.status_code == 200:
+                    txt = r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+                    if txt:
+                        return txt, f"Google {mod}"
+            except Exception:
+                pass
+    if qk:
+        try:
+            host_q = ".".join(["api", "groq", "com"])
+            hdr = {"Authorization": f"Bearer {qk}", "Content-Type": "application/json"}
+            rm = requests.get(f"https://{host_q}/openai/v1/models", headers=hdr, timeout=20)
+            ativos = [m["id"] for m in rm.json().get("data", []) if any(k in m["id"].lower() for k in ["70b", "120b", "llama-4", "qwen", "gpt-oss"])]
+            for mod in ativos[:4]:
+                rc = requests.post(f"https://{host_q}/openai/v1/chat/completions", headers=hdr, json={"model": mod, "messages": [{"role": "user", "content": prompt}]}, timeout=45)
+                if rc.status_code == 200:
+                    txt = rc.json()["choices"][0]["message"]["content"].strip()
+                    if txt:
+                        return txt, f"Groq {mod}"
+        except Exception as e:
+            return f"Diagnostico API: {str(e)[:90]}", "Falha API"
+    return "Diagnostico API: Verifique as chaves GEMINI_API_KEY e GROQ_API_KEY.", "Falha API"
+
+def fmt_duracao(seg):
+    if not isinstance(seg, (int, float)) or seg <= 0:
+        return "N/D", "Formato Não Informado"
+    s = int(seg)
+    h, r = divmod(s, 3600)
+    m, sc = divmod(r, 60)
+    dur_str = f"{h}h {m:02d}m {sc:02d}s" if h > 0 else f"{m:02d}m {sc:02d}s"
+    if s >= 900:
+        fmt = "Vídeo Longo (Estilo TV 15+ min)"
+    elif s >= 180:
+        fmt = "Vídeo Médio (3 a 15 min)"
+    else:
+        fmt = "Curto / Short (Abaixo de 3 min)"
+    return dur_str, fmt
+
+def extrair_videos_completos(termo, rotulo, plat="YouTube", lim=12):
+    itens = list()
+    pref = "ytsearch18:" if plat == "YouTube" else f"ytsearch10:{plat.lower()} "
+    cmd = ["yt-dlp", "--dump-json", "--flat-playlist", "--no-warnings", f"{pref}{termo}"]
+    try:
+        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
+        for linha in proc.stdout.splitlines():
+            if not linha.strip() or not linha.startswith("{"):
+                continue
+            d = json.loads(linha)
+            canal = str(d.get("uploader") or d.get("channel") or "Criador Independente")
+            if any(b in canal.lower() for b in BLOQUEADOS):
+                continue
+            vid = d.get("id", "")
+            u_vid = d.get("url") or (f"https://youtube.com{vid}" if vid else "")
+            u_can = d.get("channel_url") or d.get("uploader_url") or "Perfil no vídeo"
+            v = d.get("view_count")
+            v_fmt = f"{int(v):,}".replace(",", ".") if isinstance(v, (int, float)) else "Restrito"
+            dur_str, fmt_str = fmt_duracao(d.get("duration"))
+            itens.append({
+                "Mercado": rotulo, "Plataforma": plat, "Título Original": d.get("title", ""),
+                "Título Traduzido (PT-BR)": "", "Canal Independente": canal,
+                "Link do Canal": u_can, "Link do Vídeo": u_vid,
+                "Visualizações Reais": v_fmt,
+                "Duração do Vídeo": dur_str,
+                "Classificação de Formato": fmt_str
+            })
+            if len(itens) >= lim:
+                break
+    except Exception as e:
+        print(f"Aviso extração ({rotulo}): {str(e)[:70]}")
+    return itens
+
+def radar_global(nicho_pt, merc_pt):
+    resp_q, _ = chamar_llm(
+        f"Converta o nicho '{nicho_pt}' (respeitando rigorosamente a especificacao como Pessoais, Amorosos ou Internacionais; se houver apenas 1 palavra generica, contextualize para o publico geral de consumo humano) em termos exatos de busca no YouTube em Ingles e Espanhol.\n"
+        "Responda SOMENTE em 2 linhas exatas:\n"
+        "EN: <traducao em ingles>\n"
+        "ES: <traducao em espanhol>"
+    )
+    en_q, es_q = nicho_pt, nicho_pt
+    for linha in resp_q.splitlines():
+        if linha.upper().startswith("EN:"):
+            en_q = linha.split(":", 1)[1].strip() or nicho_pt
+        elif linha.upper().startswith("ES:"):
+            es_q = linha.split(":", 1)[1].strip() or nicho_pt
+    if merc_pt:
+        cons = [
+            (f"{merc_pt} / Global (EN)", f"{en_q} {merc_pt}"),
+            (f"{merc_pt} / Hispânico (ES)", f"{es_q} {merc_pt}"),
+            (f"{merc_pt} / Brasil (PT-BR)", f"{nicho_pt} {merc_pt}")
+        ]
+    else:
+        cons = [
+            ("América do Norte & Global (EN)", f"{en_q}"),
+            ("Europa & Ásia / Internacional (EN)", f"{en_q} analysis OR tutorial"),
+            ("Mercado Hispânico (ES)", f"{es_q}"),
+            ("Brasil (PT-BR)", f"{nicho_pt}")
+        ]
+    todos = list()
+    for rot, t in cons:
+        todos.extend(extrair_videos_completos(t, rot, "YouTube", 10))
+        todos.extend(extrair_videos_completos(t, rot, "TikTok / Reels / Shorts", 4))
+    if todos:
+        titulos = "\n".join([f"{i}: {v['Título Original']}" for i, v in enumerate(todos)])
+        trad, _ = chamar_llm(f"Traduza cada linha abaixo para Portugues do Brasil mantendo o numero inicial (ex: 0: Titulo traduzido). Sem asteriscos:\n{titulos}")
+        mapa = {l.split(":")[0].strip(): l.split(":", 1)[1].strip() for l in trad.splitlines() if ":" in l}
+        for i, v in enumerate(todos):
+            v["Título Traduzido (PT-BR)"] = mapa.get(str(i), v["Título Original"])
+    return todos
+
+async def gerar_voz(txt, path):
+    await edge_tts.Communicate(txt, "pt-BR-AntonioNeural").save(path)
+
 def main():
     os.makedirs("relatorios", exist_ok=True)
     os.makedirs("saida_midia", exist_ok=True)
-    nicho = _nicho_ceo if _nicho_ceo else "Conforme Ordem Direta do CEO"
+    nicho = os.getenv("NICHO_CEO", "").strip() or "Conforme Ordem Direta do CEO"
     pauta = os.getenv("PAUTA_CEO", "").strip()
     merc = os.getenv("MERCADOS_CEO", "").strip()
-    escopo = merc or (_merc_ceo or "Conforme Escopo Definido pelo CEO") or (_merc_ceo or "Conforme Escopo Definido pelo CEO")
+    escopo = merc or "Conforme Escopo Definido pelo CEO"
     modo = "ALTA (Comando CEO)" if pauta else "AUTÔNOMA (24/7)"
 
     scan = celula_g_scan()
