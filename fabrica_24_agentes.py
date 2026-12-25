@@ -4,11 +4,13 @@ from fabrica_producao_midia import produzir_pacote_revisao_ceo, verificar_lembre
 
 def ler_ordem_ceo():
     ordem = {}
-    if os.path.exists("relatorios/ORDEM_CEO_ATIVA.json"):
-        try:
-            ordem = json.load(open("relatorios/ORDEM_CEO_ATIVA.json", "r", encoding="utf-8"))
-        except Exception:
-            pass
+    try:
+        w_host = ".".join(["fabrica-api-ceo", "santos-jcds", "workers", "dev"])
+        r = requests.get(f"https://{w_host}/ordem-ativa", timeout=15)
+        if r.status_code == 200:
+            ordem = r.json()
+    except Exception:
+        pass
     nicho = (ordem.get("nicho") or os.getenv("NICHO_CEO") or "").strip()
     mercados = (ordem.get("mercados") or os.getenv("MERCADOS_CEO") or "").strip()
     pauta = (ordem.get("pauta") or os.getenv("PAUTA_CEO") or "").strip()
