@@ -1,4 +1,4 @@
-import os, json, time, subprocess, asyncio, requests, shutil, base64
+﻿import os, json, time, subprocess, asyncio, requests, shutil, base64
 from datetime import datetime, timezone, timedelta
 import edge_tts
 
@@ -157,7 +157,7 @@ def montar_video_dinamico(lista_mp3, lista_midia, saida_final, texto_completo=""
             dur_take = "4" if i < 4 else "9"
             c_out = f"producao_pronta/capitulos/take_{i+1}.mp4"
             if arq.lower().endswith(".mp4"):
-                cmd = [ff, "-y", "-i", arq, "-t", dur_take, "-an", "-vf", "scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,fps=24", "-c:v", "libx264", "-preset", "veryfast", "-crf", "24", "-pix_fmt", "yuv420p", c_out]
+                cmd = [ff, "-y", "-i", arq, "-t", dur_take, "-an", "-vf", "scale=2160:1215:force_original_aspect_ratio=increase,crop=2160:1215,zoompan=z='min(zoom+0.0012,1.12)':d=220:s=1920x1080:fps=24", "-c:v", "libx264", "-preset", "veryfast", "-crf", "24", "-pix_fmt", "yuv420p", c_out]
             else:
                 cmd = [ff, "-y", "-loop", "1", "-i", arq, "-t", dur_take, "-vf", "scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,fps=24", "-c:v", "libx264", "-preset", "veryfast", "-crf", "24", "-pix_fmt", "yuv420p", c_out]
             subprocess.run(cmd, capture_output=True, check=False)
@@ -174,8 +174,12 @@ def montar_video_dinamico(lista_mp3, lista_midia, saida_final, texto_completo=""
             for c in cenas_mp4:
                 f.write(f"file '{os.path.abspath(c)}'\n")
     subprocess.run([ff, "-y", "-f", "concat", "-safe", "0", "-i", lista_vis, "-c", "copy", trilha_vis], capture_output=True, check=False)
-    srt_esc = srt_full.replace(chr(92), "/")
-    cmd_final = [ff, "-y", "-i", trilha_vis, "-i", audio_full, "-map", "0:v:0", "-map", "1:a:0", "-vf", f"subtitles='{srt_esc}':force_style='Fontsize=22,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,Outline=2,Alignment=2'", "-c:v", "libx264", "-preset", "veryfast", "-crf", "24", "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-ac", "2", "-shortest", saida_final]
+    from estudio2_avancado import gerar_legenda_dinamica_ass
+    usar_din = os.environ.get("TIPO_LEGENDA", "dinamica") == "dinamica"
+    ass_path = gerar_legenda_dinamica_ass(texto_completo or "Fabrica Autonoma", max(15, len((texto_completo or "").split()) * 0.42)) if usar_din else ""
+    leg_src = (ass_path if (usar_din and ass_path and os.path.exists(ass_path)) else srt_full).replace(chr(92), "/")
+    vf_leg = f"subtitles='{leg_src}'" if usar_din else f"subtitles='{leg_src}':force_style='Fontsize=22,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,Outline=2,Alignment=2'"
+    cmd_final = [ff, "-y", "-i", trilha_vis, "-i", audio_full, "-map", "0:v:0", "-map", "1:a:0", "-vf", vf_leg, "-c:v", "libx264", "-preset", "veryfast", "-crf", "24", "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-ac", "2", "-shortest", saida_final]
     subprocess.run(cmd_final, capture_output=True, check=False)
     if not os.path.exists(saida_final) or os.path.getsize(saida_final) < 20000:
         subprocess.run([ff, "-y", "-i", trilha_vis, "-i", audio_full, "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-ac", "2", "-shortest", saida_final], capture_output=True, check=False)
