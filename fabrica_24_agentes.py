@@ -1,4 +1,4 @@
-import os, json, re, time, requests
+﻿import os, json, re, time, requests
 from datetime import datetime, timezone, timedelta
 from fabrica_producao_midia import produzir_pacote_revisao_ceo, verificar_lembrete_youtube
 
@@ -16,6 +16,8 @@ def marcar_celula(idx, nome, concluir_anterior=None):
     except Exception:
         pass
 
+from roteador_estudios import salvar_contexto_estudio1, carregar_contexto_estudio1, gerar_audiobook_mp3
+ORDEM_COMPLETA = {}
 def ler_ordem_ceo():
     ordem = {}
     if os.path.exists("ordem_ceo.json"):
@@ -36,6 +38,17 @@ def ler_ordem_ceo():
     pauta = (ordem.get("pauta") or "").strip()
     tipo = (ordem.get("tipo_comando") or ("PESQUISA DE MERCADO & RADAR" if (nicho or mercados) else "AUTONOMA (CICLO 8H)")).strip()
     deps = ordem.get("departamentos") or []
+    global ORDEM_COMPLETA
+    ORDEM_COMPLETA = dict(ordem)
+    est = str(ordem.get("estudio") or "1")
+    ctx = carregar_contexto_estudio1()
+    if not nicho and est in ("2", "3") and ctx.get("nicho"): nicho = ctx["nicho"]
+    if not mercados and est in ("2", "3") and ctx.get("escopo"): mercados = ctx["escopo"]
+    cmd = (ordem.get("comando") or pauta).strip()
+    extras = [f"{k}={ordem[k]}" for k in ["estudio","modo_lote","formato_video","estilo_visual","modo_ref","voz_ceo","trilha_cco","peca_estudio3","extensao","funil"] if ordem.get(k)]
+    pauta = (cmd + (" | PARAMETROS: " + ", ".join(extras) if extras else "")).strip()
+    if est == "2": tipo = "ESTUDIO 2 - PRODUCAO DE VIDEOS E IMAGENS"
+    elif est == "3": tipo = "ESTUDIO 3 - PRODUCAO DE TEXTOS E AUDIOBOOK"
     return tipo, nicho, mercados, pauta, deps
 
 def chamar_ia_validada(prompt):
@@ -175,6 +188,12 @@ Responda OBRIGATORIAMENTE usando exatamente estas etiquetas (sem JSON, apenas te
     termos_pix = dados["termos_visuais"]
     art_html = dados["artigo_html"]
     marcar_celula(4, "Celula D - Midia, Voz Neural & Video 1080p (Agentes 13-15)", "C3")
+    est_atual = str(ORDEM_COMPLETA.get("estudio") or "1")
+    if est_atual == "1":
+        salvar_contexto_estudio1(nicho, escopo, dados.get("tese_conselho", ""), dados.get("radar_tendencias", ""), dados.get("titulo_video", ""))
+    if est_atual == "3" and ORDEM_COMPLETA.get("peca_estudio3") == "audiobook_mp3":
+        txt_ab = ORDEM_COMPLETA.get("comando") or "\n\n".join(caps_list)
+        gerar_audiobook_mp3(txt_ab, voz_ceo=ORDEM_COMPLETA.get("voz_ceo", "pt-BR-maduro-65"))
     pacote = produzir_pacote_revisao_ceo(nicho, caps_list, termos_pix, art_html)
     ok_cD = pacote.get("tamanho_mb", 0) > 0
     marcar_celula(5, "Celula E - Blogs SEO/GEO & Word (Agentes 16-18)", "C4")
@@ -215,3 +234,4 @@ Responda OBRIGATORIAMENTE usando exatamente estas etiquetas (sem JSON, apenas te
 
 if __name__ == "__main__":
     main()
+
