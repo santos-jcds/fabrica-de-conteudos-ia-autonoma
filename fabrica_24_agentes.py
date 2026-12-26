@@ -49,6 +49,8 @@ def ler_ordem_ceo():
     pauta = (cmd + (" | PARAMETROS: " + ", ".join(extras) if extras else "")).strip()
     if est == "2": tipo = "ESTUDIO 2 - PRODUCAO DE VIDEOS E IMAGENS"
     elif est == "3": tipo = "ESTUDIO 3 - PRODUCAO DE TEXTOS E AUDIOBOOK"
+    if ordem.get("tipo_comando") == "RADAR_VIRAL_ESTUDIO2":
+        tipo = "ESTUDIO 2 - RADAR DE VIDEOS VIRAIS & ENGENHARIA REVERSA (RELATORIO 100% PT-BR)"
     return tipo, nicho, mercados, pauta, deps
 
 def chamar_ia_validada(prompt):
@@ -189,7 +191,7 @@ Responda OBRIGATORIAMENTE usando exatamente estas etiquetas (sem JSON, apenas te
     art_html = dados["artigo_html"]
     marcar_celula(4, "Celula D - Midia, Voz Neural & Video 1080p (Agentes 13-15)", "C3")
     est_atual = str(ORDEM_COMPLETA.get("estudio") or "1")
-    if est_atual == "1":
+    if est_atual == "1" or ORDEM_COMPLETA.get("tipo_comando") == "RADAR_VIRAL_ESTUDIO2":
         salvar_contexto_estudio1(nicho, escopo, dados.get("tese_conselho", ""), dados.get("radar_tendencias", ""), dados.get("titulo_video", ""))
     if est_atual == "3" and ORDEM_COMPLETA.get("peca_estudio3") == "audiobook_mp3":
         txt_ab = ORDEM_COMPLETA.get("comando") or "\n\n".join(caps_list)
