@@ -1,0 +1,312 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel de Controle — Fábrica Autônoma (33 Agentes)</title>
+<style>
+body{font-family:Arial,sans-serif;background:#0b1120;color:#f8fafc;margin:0;padding:18px}
+.wrap{max-width:1280px;margin:auto}
+.top{background:linear-gradient(90deg,#0f172a,#1e293b);padding:18px 22px;border-radius:12px;border-left:5px solid #38bdf8;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.badge{background:#065f46;color:#a7f3d0;padding:6px 12px;border-radius:20px;font-size:13px;font-weight:bold}
+.alerta{background:#fef3c7;color:#92400e;padding:11px 16px;border-radius:8px;font-weight:bold;margin-bottom:16px;font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px}
+@media(max-width:850px){.grid2{grid-template-columns:1fr}}
+.card{background:#1e293b;padding:18px;border-radius:12px;border:1px solid #334155;margin-bottom:16px}
+h1{font-size:20px;margin:0} h2{font-size:16px;margin:0 0 12px 0;color:#38bdf8}
+input,textarea{width:100%;box-sizing:border-box;background:#0f172a;color:#f8fafc;border:1px solid #475569;border-radius:8px;padding:10px;margin-bottom:10px;font-size:14px}
+.btn{background:#2563eb;color:#fff;border:none;padding:12px 18px;border-radius:8px;font-weight:bold;cursor:pointer;font-size:14px}
+.btn:hover{background:#1d4ed8} .btn-g{background:#059669} .btn-g:hover{background:#047857}
+.estacoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px}
+.sala{background:#0f172a;border:1px solid #334155;border-radius:10px;padding:12px}
+.sala-top{display:flex;justify-content:space-between;align-items:center;font-weight:bold;font-size:13px;margin-bottom:6px}
+.pulso{display:inline-block;width:9px;height:9px;border-radius:50%;background:#10b981;margin-right:6px;animation:piscar 1.5s infinite}
+@keyframes piscar{0%,100%{opacity:1}50%{opacity:0.25}}
+.visor{background:#0f172a;border:1px solid #334155;border-radius:10px;padding:15px;min-height:380px;margin-top:12px}
+@keyframes pulsoLuz { 0% { box-shadow: 0 0 6px #38bdf8; border-color: #38bdf8; background: #0c4a6e; } 50% { box-shadow: 0 0 22px #facc15; border-color: #facc15; background: #1e3a8a; } 100% { box-shadow: 0 0 6px #38bdf8; border-color: #38bdf8; background: #0c4a6e; } }
+.celula-ativa { animation: pulsoLuz 1.2s infinite !important; transform: scale(1.02); transition: all 0.3s; }
+.celula-ok { border-color: #10b981 !important; background: #064e3b !important; box-shadow: 0 0 10px rgba(16,185,129,0.4); }
+</style>
+<link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#0b1120"></head>
+<body>
+<div id="cofre-login" style="position:fixed;inset:0;background:#0b1120;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px">
+  <div style="background:#1e293b;border:1px solid #38bdf8;border-radius:12px;padding:28px;max-width:400px;width:100%;text-align:center">
+    <h2 style="margin-top:0;color:#38bdf8">Acesso Soberano do CEO</h2>
+    <p style="color:#94a3b8;font-size:13px">Fábrica Autônoma (33 Agentes / 11 Tríades)</p>
+    <input id="senha-ceo" type="password" placeholder="Digite sua Senha Mestra do CEO">
+    <button class="btn" style="width:100%" onclick="entrarCofre()">Desbloquear Painel</button>
+    <p style="margin:12px 0 6px"><a href="#" style="color:#38bdf8;font-size:13px" onclick="recuperarPorEmail();return false">Esqueci minha senha (enviar código para santos.jcds@gmail.com)</a></p><div id="box-rec" style="display:none;margin-top:10px"><input id="cod-rec" placeholder="Código de 6 dígitos recebido no e-mail"><input id="nova-rec" type="password" placeholder="Crie sua nova senha"><button class="btn btn-g" style="width:100%" onclick="confirmarCodigoEmail()">Gravar Nova Senha</button></div><p id="erro-login" style="color:#f87171;font-size:13px;margin-bottom:0"></p>
+  </div>
+</div>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Fábrica Autônoma de Conteúdos &amp; Negócios Digitais (33 Agentes / 11 Tríades)</h1>
+      <small style="color:#94a3b8">Governança Soberana do CEO | Revisão Obrigatória Antes de Postar | Trava 8h Ativa</small>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center"><div id="status-geral" class="badge">● FÁBRICA ONLINE E PRONTA | <span id="relogio-br">--:-- Horas</span></div><button id="btn-instalar" class="btn" style="background:#0284c7;padding:7px 12px;font-size:12px" onclick="instalarAppCEO()">Baixar como Aplicativo</button><button class="btn" style="background:#475569;padding:7px 12px;font-size:12px" onclick="trocarSenhaLogado()">Alterar Senha</button><button class="btn" style="background:#dc2626;padding:7px 12px;font-size:12px" onclick="sairCofre()">Sair / Trancar</button></div>
+  </div>
+  <div class="alerta">LEMBRETE YOUTUBE (CICLO 3 DIAS): Configure Brand Accounts (5–8 canais/conta Google) + Verificação Avançada por Vídeo (selfie 5s) ou Documento (sem chips descartáveis).</div>
+    <div id="painel-execucao" style="display:block;background:#0f172a;border:2px solid #38bdf8;border-radius:12px;padding:16px;margin-bottom:18px">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">
+      <strong id="txt-etapa" style="color:#38bdf8;font-size:15px">📡 Monitor Operacional ao Vivo — Aguardando sua ordem (Total, Parcial, 1 País ou Global)</strong>
+      <span id="cronometro-vivo" style="background:#1e293b;color:#34d399;padding:6px 14px;border-radius:8px;font-family:monospace;font-size:18px;font-weight:bold">⏱ 00:00</span>
+    </div>
+    <div style="background:#1e293b;border-radius:8px;height:14px;overflow:hidden">
+      <div id="barra-prog" style="background:linear-gradient(90deg,#0284c7,#10b981);height:100%;width:0%;transition:width 0.6s"></div>
+    </div>
+    <small id="sub-etapa" style="color:#94a3b8;display:block;margin-top:8px">Qualquer solicitação (Espaço 1 ou Espaço 2) inicia imediatamente o cronômetro e o rastreamento célula por célula.</small>
+    <div id="trilha-celulas" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:6px;margin-top:10px"><div id="cel-0" style="background:#1e293b;padding:6px;border-radius:6px;font-size:11px;border:1px solid #334155;text-align:center"><div>N0 - Conselho</div><div id="tm-0" style="font-size:10px;color:#94a3b8;margin-top:3px;font-family:monospace">⏱ 0.0s</div></div><div id="cel-1" style="background:#1e293b;padding:6px;border-radius:6px;font-size:11px;border:1px solid #334155;text-align:center"><div>Cél. A - Radar</div><div id="tm-1" style="font-size:10px;color:#94a3b8;margin-top:3px;font-family:monospace">⏱ 0.0s</div></div><div id="cel-2" style="background:#1e293b;padding:6px;border-radius:6px;font-size:11px;border:1px solid #334155;text-align:center"><div>Cél. B - Roteiro</div><div id="tm-2" style="font-size:10px;color:#94a3b8;margin-top:3px;font-family:monospace">⏱ 0.0s</div></div><div id="cel-3" style="background:#1e293b;padding:6px;border-radius:6px;font-size:11px;border:1px solid #334155;text-align:center"><div>Cél. C - Transcr.</div><div id="tm-3" style="font-size:10px;color:#94a3b8;margin-top:3px;font-family:monospace">⏱ 0.0s</div></div><div id="cel-4" style="background:#1e293b;padding:6px;border-radius:6px;font-size:11px;border:1px solid #334155;text-align:center"><div>Cél. D - Vídeo</div><div id="tm-4" style="font-size:10px;color:#94a3b8;margin-top:3px;font-family:monospace">⏱ 0.0s</div></div><div id="cel-5" style="background:#1e293b;padding:6px;border-radius:6px;font-size:11px;border:1px solid #334155;text-align:center"><div>Cél. E - Blogs</div><div id="tm-5" style="font-size:10px;color:#94a3b8;margin-top:3px;font-family:monospace">⏱ 0.0s</div></div><div id="cel-6" style="background:#1e293b;padding:6px;border-radius:6px;font-size:11px;border:1px solid #334155;text-align:center"><div>Cél. F - BI/KPI</div><div id="tm-6" style="font-size:10px;color:#94a3b8;margin-top:3px;font-family:monospace">⏱ 0.0s</div></div><div id="cel-7" style="background:#1e293b;padding:6px;border-radius:6px;font-size:11px;border:1px solid #334155;text-align:center"><div>Cél. G - Auditor</div><div id="tm-7" style="font-size:10px;color:#94a3b8;margin-top:3px;font-family:monospace">⏱ 0.0s</div></div><div id="cel-8" style="background:#1e293b;padding:6px;border-radius:6px;font-size:11px;border:1px solid #334155;text-align:center"><div>Cél. H1 - Algor.</div><div id="tm-8" style="font-size:10px;color:#94a3b8;margin-top:3px;font-family:monospace">⏱ 0.0s</div></div><div id="cel-9" style="background:#1e293b;padding:6px;border-radius:6px;font-size:11px;border:1px solid #334155;text-align:center"><div>Cél. H2 - CTR</div><div id="tm-9" style="font-size:10px;color:#94a3b8;margin-top:3px;font-family:monospace">⏱ 0.0s</div></div><div id="cel-10" style="background:#1e293b;padding:6px;border-radius:6px;font-size:11px;border:1px solid #334155;text-align:center"><div>Cél. I - Monet.</div><div id="tm-10" style="font-size:10px;color:#94a3b8;margin-top:3px;font-family:monospace">⏱ 0.0s</div></div></div>
+  </div>
+<div class="grid2">
+    <div style="display:flex;gap:10px;margin:14px 0;flex-wrap:wrap;background:#0f172a;padding:10px;border-radius:10px;border:1px solid #1e293b">
+  <a href="/index.html" class="btn" style="background:#0284c7;text-decoration:none">🏭 1. Fábrica Autônoma (33 Agentes)</a>
+  <a href="/videos.html" class="btn" style="background:#7c3aed;text-decoration:none">🎬 2. Estúdio de Vídeos (Curtos & Longos)</a>
+  <a href="/textos.html" class="btn" style="background:#059669;text-decoration:none">📚 3. Estúdio Textos, E-books & Audiobooks</a>
+</div><div class="card">
+      <h2>1. Espaço de Pesquisas Externas &amp; Raio-X de Concorrentes</h2>
+      <input id="in-nicho" placeholder="Nicho específico (ex: Relacionamentos Pessoais, Curiosidades da Ciência)">
+      <input id="in-mercados" placeholder="Mercados / Idiomas (ex: Brasil, EUA, LatAm — ou deixe vazio para Global)">
+      <input id="in-canal" placeholder="Opcional: @CanalAlvo ou link para Raio-X de concorrente">
+      <button class="btn btn-g" onclick="enviarComando('pesquisa')">Executar Comando de Pesquisa / Produção</button>
+    </div>
+    <div class="card">
+      <h2>2. Console de Ordens Diretas do CEO (Linguagem Natural PT-BR)</h2>
+      <textarea id="in-ordem" rows="4" placeholder="Converse ou dê ordens diretas aos 33 Agentes (ex: 'Célula B, refaça o Capítulo 2 com tom investigativo' ou 'Célula D, evite cenas escuras')"></textarea>
+      <button class="btn" onclick="enviarComando('ordem')">Transmitir Ordem Soberana aos Agentes</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Fábrica Viva — 11 Estações de Produção (33 Agentes em Operação)</h2>
+    <div class="estacoes">
+      <div class="sala"><div class="sala-top"><span><span class="pulso"></span>Nível 0 — Conselho (1–3)</span><input type="checkbox" checked></div><small style="color:#94a3b8">Decisão Executiva &amp; Síntese</small></div>
+      <div class="sala"><div class="sala-top"><span><span class="pulso"></span>Célula A — Radar Global (4–6)</span><input type="checkbox" checked></div><small style="color:#94a3b8">Pesquisa Multi-Redes &amp; Raio-X</small></div>
+      <div class="sala"><div class="sala-top"><span><span class="pulso"></span>Célula B — Roteiros TV (7–9)</span><input type="checkbox" checked></div><small style="color:#94a3b8">Capítulos Modulares 15–60 min</small></div>
+      <div class="sala"><div class="sala-top"><span><span class="pulso"></span>Célula C — Transcriação (10–12)</span><input type="checkbox" checked></div><small style="color:#94a3b8">Adaptação Cultural PT / ES / EN</small></div>
+      <div class="sala"><div class="sala-top"><span><span class="pulso"></span>Célula D — Mídia &amp; Voz (13–15)</span><input type="checkbox" checked></div><small style="color:#94a3b8">6 Fontes, Voz Neural &amp; Legendas</small></div>
+      <div class="sala"><div class="sala-top"><span><span class="pulso"></span>Célula E — Blogs &amp; Social (16–18)</span><input type="checkbox" checked></div><small style="color:#94a3b8">HTML, Substack/MD &amp; Word (Retido CEO)</small></div>
+      <div class="sala"><div class="sala-top"><span><span class="pulso"></span>Célula F — BI &amp; Métricas (19–21)</span><input type="checkbox" checked></div><small style="color:#94a3b8">Performance Ponderada no Ar</small></div>
+      <div class="sala"><div class="sala-top"><span><span class="pulso"></span>Célula G — Corregedoria (22–24)</span><input type="checkbox" checked></div><small style="color:#94a3b8">Auditoria &amp; Auto-Reparo 24/7</small></div>
+      <div class="sala"><div class="sala-top"><span><span class="pulso"></span>Célula H1 — TV 2027 (25–27)</span><input type="checkbox" checked></div><small style="color:#94a3b8">Algoritmos, Regras &amp; Temporadas</small></div>
+      <div class="sala"><div class="sala-top"><span><span class="pulso"></span>Célula H2 — CTR &amp; A/B (28–30)</span><input type="checkbox" checked></div><small style="color:#94a3b8">Thumbnails &amp; Títulos Duplos</small></div>
+      <div class="sala"><div class="sala-top"><span><span class="pulso"></span>Célula I — Monetização (31–33)</span><input type="checkbox" checked></div><small style="color:#94a3b8">Afiliados, Funis &amp; Ofertas</small></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Sala de Revisão Interna do CEO (Zero Abas Externas — Aprovação, Veto ou Ajuste)</h2>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn" onclick="abrirInterno('relatorio')">1. Ver Relatório Executivo</button>
+      <button class="btn btn-g" onclick="abrirInterno('video')">2. Assistir Vídeo Pronto (1080p)</button>
+      <button class="btn" onclick="abrirInterno('artigo')">3. Ler Artigo SEO/GEO</button>
+      <button class="btn" onclick="abrirInterno('roteiro')">4. Ler Roteiro em Capítulos</button>
+    </div>
+    <div id="barra-download" style="display:none;margin-top:12px;padding:10px;background:#064e3b;border-radius:8px;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><strong id="nome-arq-visor" style="color:#a7f3d0">Arquivo pronto</strong><div style="display:flex;gap:8px;flex-wrap:wrap"><a id="btn-baixar-pc" class="btn btn-g" style="text-decoration:none;padding:9px 16px" download>💾 Salvar / Baixar no meu PC</a><button class="btn" style="background:#7c3aed;padding:9px 14px" onclick="baixarComoImagem()">🖼️ Baixar como Imagem (PNG)</button><a id="btn-baixar-md" class="btn" style="display:none;text-decoration:none;padding:9px 14px" download>💾 Baixar Versão Substack/Medium (.md)</a><a id="btn-baixar-docx" class="btn" style="display:none;text-decoration:none;padding:9px 14px" download>💾 Baixar Word (.docx)</a></div></div><div id="visor" class="visor">Clique em um dos 4 botões acima para carregar o material diretamente aqui dentro da sua sala de revisão.</div>
+  </div>
+</div>
+
+<script>
+const API = "https://" + ["fabrica-api-ceo","santos-jcds","workers","dev"].join(".");
+let SENHA_ATIVA = localStorage.getItem("ceo_key") || "";
+async function entrarCofre(){
+  const s = document.getElementById("senha-ceo").value.trim();
+  const err = document.getElementById("erro-login");
+  if(!s){ err.textContent = "Digite sua senha."; return; }
+  err.textContent = "Verificando no cofre...";
+  try {
+    const r = await fetch(API + "/verificar", { headers: { "X-Senha-CEO": s } });
+    if(r.status === 401){ err.textContent = "Senha incorreta. Acesso negado."; return; }
+    SENHA_ATIVA = s;
+    localStorage.setItem("ceo_key", s);
+    document.getElementById("cofre-login").style.display = "none";
+  } catch(e) { err.textContent = "Erro de conexao com o cofre."; }
+}
+async function trocarSenhaLogado(){
+  const n1 = prompt("Digite a NOVA senha que deseja cadastrar:");
+  if(!n1) return;
+  const n2 = prompt("Confirme a NOVA senha (digite novamente):");
+  if(n1 !== n2){ alert("As senhas nao conferem. Tente novamente."); return; }
+  const r = await fetch(API + "/alterar-senha", { method: "POST", headers: {"Content-Type":"application/json", "X-Senha-CEO": SENHA_ATIVA}, body: JSON.stringify({ novaSenha: n1 }) });
+  if(r.ok){ SENHA_ATIVA = n1; localStorage.setItem("ceo_key", n1); alert("Senha alterada com sucesso no Cofre!"); }
+  else { alert("Nao foi possivel alterar a senha."); }
+}
+async function recuperarPorEmail(){
+  const err = document.getElementById("erro-login");
+  err.textContent = "Enviando codigo de 6 digitos para santos.jcds@gmail.com...";
+  await fetch(API + "/esqueci-senha", { method: "POST" });
+  document.getElementById("box-rec").style.display = "block";
+  err.style.color = "#34d399";
+  err.textContent = "Codigo enviado! Verifique sua caixa de entrada ou spam.";
+}
+async function confirmarCodigoEmail(){
+  const cod = document.getElementById("cod-rec").value.trim();
+  const ns = document.getElementById("nova-rec").value.trim();
+  const err = document.getElementById("erro-login");
+  const r = await fetch(API + "/redefinir-por-codigo", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ codigo: cod, novaSenha: ns }) });
+  if(r.ok){ alert("Nova senha gravada com sucesso! Entre agora com a nova senha."); location.reload(); }
+  else { err.style.color = "#f87171"; err.textContent = "Codigo invalido ou expirado."; }
+}
+if("serviceWorker" in navigator){ navigator.serviceWorker.register("/sw.js").catch(()=>{}); }
+let eventoInstalar = null;
+window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); eventoInstalar = e; });
+async function instalarAppCEO(){
+  if(eventoInstalar){ eventoInstalar.prompt(); await eventoInstalar.userChoice; eventoInstalar = null; }
+  else { alert("Para instalar no Opera: clique no menu O (canto superior esquerdo) -> Aplicativos -> Instalar este site como aplicativo (ou no Edge/Chrome clique nos 3 pontinhos -> Aplicativos -> Instalar este site como um aplicativo)."); }
+}
+setInterval(() => {
+  const agora = new Date().toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo", hour12: false, hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  const el = document.getElementById("relogio-br");
+  if(el) el.textContent = agora + " Horas";
+}, 1000);
+async function baixarComoImagem(){
+  const ifr = document.querySelector("#visor iframe");
+  if(!ifr){ alert("Abra primeiro o Relatorio ou Artigo para salvar como imagem."); return; }
+  if(!window.html2canvas){
+    const s = document.createElement("script");
+    s.src = "https://cdnjs." + ["cloudflare","com"].join(".") + "/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
+    document.head.appendChild(s);
+    await new Promise(r => s.onload = r);
+  }
+  const canvas = await window.html2canvas(ifr.contentDocument.body, { scale: 1.5 });
+  const a = document.createElement("a");
+  a.download = "Relatorio_Fabrica_IA.png";
+  a.href = canvas.toDataURL("image/png");
+  a.click();
+}
+function sairCofre(){
+  localStorage.removeItem("ceo_key");
+  location.reload();
+}
+if(SENHA_ATIVA){ document.getElementById("cofre-login").style.display = "none"; }
+async function dispararEstudio(num){
+  const payload = num === 2
+    ? { tipo_comando: "ESTUDIO 2 - VIDEO", estudio: "2", nicho: document.getElementById("e2-nicho").value, mercados: document.getElementById("e2-voz").value.split("-")[0], ordem: document.getElementById("e2-ref").value, modo_lote: document.getElementById("e2-lote").value, formato_video: document.getElementById("e2-fmt").value, voz_ceo: document.getElementById("e2-voz").value, trilha_cco: document.getElementById("e2-trilha").value, estilo_visual: document.getElementById("e2-estilo").value, motor_ia: document.getElementById("e2-motor").value, departamentos: listarAtivos() }
+    : { tipo_comando: "ESTUDIO 3 - TEXTO/DESIGN", estudio: "3", nicho: document.getElementById("e3-nicho").value, mercados: document.getElementById("e3-idioma").value, ordem: document.getElementById("e3-pauta").value, peca_estudio3: document.getElementById("e3-peca").value, departamentos: listarAtivos() };
+  const r = await fetch(API + "/disparar", { method: "POST", headers: {"Content-Type":"application/json", "X-Senha-CEO": SENHA_ATIVA}, body: JSON.stringify(payload) });
+  if(r.ok){ alert("Ordem do Estúdio " + num + " enviada com sucesso! Acompanhe na Sala de Revisão abaixo."); }
+}
+function listarAtivos(){
+  const nomes = ["N0-Conselho","Celula-A","Celula-B","Celula-C","Celula-D","Celula-E","Celula-F","Celula-G","Celula-H1","Celula-H2","Celula-I"];
+  const chks = document.querySelectorAll(".sala input[type='checkbox']");
+  const ativos = [];
+  chks.forEach((c, idx) => { if(c.checked && nomes[idx]) ativos.push(nomes[idx]); });
+  return ativos;
+}
+async function enviarComando(tipo){
+  const st = document.getElementById("status-geral");
+  st.textContent = "● TRANSMITINDO ORDEM AOS 33 AGENTES...";
+  const payload = tipo === "pesquisa"
+    ? { tipo_comando: "PESQUISA DE MERCADO & RADAR", nicho: (document.querySelectorAll("input[type=text]")[0]?.value || ""), mercados: (document.querySelectorAll("input[type=text]")[1]?.value || ""), pauta: (document.querySelectorAll("input[type=text]")[2]?.value || ""), departamentos: listarAtivos() }
+    : { tipo_comando: "ORDEM DIRETA DO CEO", nicho: (document.querySelectorAll("input[type=text]")[0]?.value || ""), mercados: (document.querySelectorAll("input[type=text]")[1]?.value || ""), ordem: document.getElementById("in-ordem").value, departamentos: listarAtivos() };
+  const box = document.getElementById("painel-execucao");
+  const crono = document.getElementById("cronometro-vivo");
+  const barra = document.getElementById("barra-prog");
+  const txtE = document.getElementById("txt-etapa");
+  const subE = document.getElementById("sub-etapa");
+  box.style.display = "block";
+  barra.style.width = "10%";
+  txtE.textContent = "⏳ Transmitindo comando para os 33 Agentes...";
+  const r = await fetch(API + "/disparar", { method: "POST", headers: {"Content-Type":"application/json", "X-Senha-CEO": SENHA_ATIVA}, body: JSON.stringify(payload) });
+  if(r.status === 401){ localStorage.removeItem("ceo_key"); location.reload(); return; }
+  const j = await r.json();
+  if(!j.ok){ txtE.textContent = "⚠️ Erro ao acionar motor (" + j.status + ")"; return; }
+  st.textContent = "● 33 AGENTES EM PRODUÇÃO AO VIVO";
+  txtE.textContent = "⚙️ Fábrica em Operação: Pesquisa, Roteiro, Voz Neural e Vídeo 1080p em andamento...";
+  let segs = 0;
+  if(window._timerCEO) clearInterval(window._timerCEO);
+  if(window._pollCEO) clearInterval(window._pollCEO);
+  window._timerCEO = setInterval(() => {
+    segs++;
+    const m = String(Math.floor(segs / 60)).padStart(2, "0");
+    const s = String(segs % 60).padStart(2, "0");
+    crono.textContent = "⏱ " + m + ":" + s;
+    const pct = Math.min(92, 12 + Math.floor(segs * 0.25));
+    barra.style.width = pct + "%";
+  }, 1000);
+  document.querySelectorAll(".sala").forEach(el => { el.classList.remove("celula-ativa","celula-ok"); });
+  setTimeout(() => {
+    window._pollCEO = setInterval(async () => {
+      try {
+        const rs = await fetch(API + "/status?t=" + Date.now(), { headers: {"X-Senha-CEO": SENHA_ATIVA} });
+        const js = await rs.json();
+        const rp = await fetch(API + "/progresso?t=" + Date.now());
+        const jp = await rp.json();
+        if(jp.nome && jp.nome !== "Aguardando"){ txtE.textContent = "⚙️ Em ação agora: " + jp.nome; }
+        const tm = jp.tempos || {};
+        const nomes11 = ["N0 - Conselho","Cél. A - Radar","Cél. B - Roteiro","Cél. C - Transcr.","Cél. D - Vídeo","Cél. E - Blogs","Cél. F - BI/KPI","Cél. G - Auditor","Cél. H1 - Algor.","Cél. H2 - CTR","Cél. I - Monet."];
+        const salas = document.querySelectorAll(".sala");
+                window._celInicio = window._celInicio || {};
+        for(let k=0; k<11; k++){
+          const pill = document.getElementById("cel-" + k);
+          const tmBox = document.getElementById("tm-" + k);
+          const sala = salas[k];
+          const seg = tm["C" + k];
+          if(pill) pill.classList.remove("celula-ativa","celula-ok");
+          if(sala) sala.classList.remove("celula-ativa","celula-ok");
+          if(seg !== undefined){
+            if(pill) pill.classList.add("celula-ok");
+            if(sala) sala.classList.add("celula-ok");
+            if(tmBox){ tmBox.textContent = "✅ " + seg + "s"; tmBox.style.color = "#6ee7b7"; }
+          } else if(jp.etapa === k && jp.nome !== "Aguardando" && js.status !== "completed"){
+            if(!window._celInicio[k]) window._celInicio[k] = Date.now();
+            const vivo = ((Date.now() - window._celInicio[k]) / 1000).toFixed(1);
+            if(pill) pill.classList.add("celula-ativa");
+            if(sala) sala.classList.add("celula-ativa");
+            if(tmBox){ tmBox.textContent = "💡 " + vivo + "s"; tmBox.style.color = "#fde047"; }
+          } else if(js.status === "completed"){ if(tmBox && tmBox.textContent.includes("💡")){ tmBox.textContent = tmBox.textContent.replace("💡","✅"); tmBox.style.color="#6ee7b7"; } if(tmBox && tmBox.textContent.includes("💡")){ tmBox.textContent = tmBox.textContent.replace("💡","✅"); tmBox.style.color="#6ee7b7"; }
+            if(pill) pill.classList.add("celula-ok");
+            if(sala) sala.classList.add("celula-ok");
+          }
+        }
+        subE.textContent = "Servidor na nuvem: " + js.status.toUpperCase() + (js.conclusion ? " (" + js.conclusion.toUpperCase() + ")" : "");
+        if(js.status === "completed"){
+          clearInterval(window._timerCEO);
+          clearInterval(window._pollCEO);
+          barra.style.width = "100%";
+          st.textContent = "● PRODUÇÃO CONCLUÍDA — PRONTA PARA REVISÃO DO CEO";
+          txtE.textContent = "✅ Produção Concluída! Clique nos botões da Sala de Revisão abaixo para assistir e ler.";
+        }
+      } catch(e){}
+    }, 2000);
+  }, 2000);
+}
+async function abrirInterno(tipo){
+  const v = document.getElementById("visor");
+  const bd = document.getElementById("barra-download");
+  const btnPc = document.getElementById("btn-baixar-pc");
+  const btnMd = document.getElementById("btn-baixar-md");
+  const btnDocx = document.getElementById("btn-baixar-docx");
+  const nm = document.getElementById("nome-arq-visor");
+  v.innerHTML = "<p>Carregando diretamente dos servidores da fábrica...</p>";
+  const mapa = { video: "VIDEO_MESTRE_REVISAO_CEO.mp4", relatorio: "Relatorio_Executivo_24_Agentes.html", artigo: "ARTIGO_SEO_GEO_SCHEMA.html", roteiro: "ROTEIRO_CAPITULOS_CEO.txt" };
+  const arqNome = mapa[tipo];
+  const urlArq = API + "/arquivo/" + arqNome + "?s=" + encodeURIComponent(SENHA_ATIVA) + "&nocache=" + Date.now();
+  bd.style.display = "flex";
+  nm.textContent = "Material carregado: " + arqNome;
+  btnPc.href = urlArq + "&dl=1";
+  btnPc.setAttribute("download", arqNome);
+  btnMd.style.display = (tipo === "artigo") ? "inline-block" : "none";
+  btnMd.href = API + "/arquivo/ARTIGO_SUBSTACK_MEDIUM.md?dl=1&s=" + encodeURIComponent(SENHA_ATIVA);
+  btnDocx.style.display = (tipo === "artigo") ? "inline-block" : "none";
+  btnDocx.href = API + "/arquivo/ARTIGO_WORD_EDITAVEL.docx?dl=1&s=" + encodeURIComponent(SENHA_ATIVA);
+  if(tipo === "video"){
+    v.innerHTML = "<video controls style='width:100%;max-height:540px;border-radius:8px' src='" + urlArq + "'></video>";
+    return;
+  }
+  const res = await fetch(API + "/arquivo/" + mapa[tipo], { headers: {"X-Senha-CEO": SENHA_ATIVA} });
+  if(res.status === 401){ localStorage.removeItem("ceo_key"); location.reload(); return; }
+  const txt = await res.text();
+  if(tipo === "roteiro"){
+    v.innerHTML = "<pre style='white-space:pre-wrap;font-family:Arial;line-height:1.5'>" + txt.replace(/</g,"&lt;") + "</pre>";
+  } else {
+    v.innerHTML = "<iframe style='width:100%;height:650px;border:none;background:#fff;border-radius:8px' srcdoc='" + txt.replace(/'/g,"&#39;") + "'></iframe>";
+  }
+}
+</script>
+<script src="ceo_core.js"></script></body>
+</html>
+
+
+
+
+
