@@ -107,7 +107,19 @@ def buscar_midia_6_fontes(termos_lista, qtd_total=20):
                 pass
     return arquivos
 
+import re as _re_tts
+
+def limpar_texto_narracao(t):
+    if not t:
+        return ""
+    t = _re_tts.sub(r'https?://\S+', '', t)
+    t = _re_tts.sub(r'[*#_`~\[\]<>|]+', ' ', t)
+    t = _re_tts.sub(r'["“”\'‘’]+', '', t)
+    t = _re_tts.sub(r'\s+', ' ', t).strip()
+    return t
+
 async def sintetizar_com_legenda(texto, saida_mp3, saida_srt, voz="pt-BR-AntonioNeural"):
+    texto = limpar_texto_narracao(texto)
     comm = edge_tts.Communicate(texto, voz)
     sub = edge_tts.SubMaker()
     with open(saida_mp3, "wb") as f_mp3:
