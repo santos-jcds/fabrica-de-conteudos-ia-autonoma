@@ -75,3 +75,12 @@ def processar_camadas_avancadas_e2(titulo, texto, imagem_ref="", usar_avatar=Fal
     except Exception as e:
         res["fallback_aviso"] = f"Modo local FFmpeg/CC0 garantido ({e})"
     return res
+import urllib.request, json
+def buscar_perguntas_reais_autocomplete(termo):
+    try:
+        q = urllib.request.quote(termo or "negocios")
+        url = f"https://google.com{q}"
+        dados = json.loads(urllib.request.urlopen(url, timeout=8).read().decode("utf-8", errors="ignore"))
+        return dados[1][:8] if len(dados) > 1 else []
+    except Exception:
+        return []
