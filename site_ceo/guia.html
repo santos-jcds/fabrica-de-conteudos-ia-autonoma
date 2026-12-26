@@ -7,13 +7,13 @@ input,textarea{width:100%;box-sizing:border-box;background:#1f2937;color:#fff;bo
 button{background:#2563eb;color:#fff;border:none;padding:12px 20px;border-radius:6px;font-weight:700;cursor:pointer;margin-top:10px;width:100%}
 .tag{display:inline-block;background:#1e3a8a;color:#93c5fd;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:700}
 table{width:100%;border-collapse:collapse;margin-top:10px}th,td{border:1px solid #374151;padding:8px;text-align:left;font-size:13px}th{background:#1f2937}</style></head><body>
-<nav><a href="index.html">🏭 1. Estúdio 1 (Central)</a><a href="videos.html">🎬 2. Estúdio 2 (Vídeos & Imagens)</a><a href="textos.html">📚 3. Estúdio 3 (Textos & Áudio)</a><a href="guia.html" class="ativo">🧭 4. Guia IA & Bíblia Técnica</a></nav>
+<nav><a href="index.html">🏭 1. Estúdio 1 (Central)</a><a href="videos.html">🎬 2. Estúdio 2 (Vídeos & Imagens)</a><a href="textos.html">📚 3. Estúdio 3 (Textos & Áudio)</a><a href="guia.html" class="ativo">🧭 4. Guia IA & Manual Técnico</a></nav>
 <div class="card" style="border-color:#3b82f6"><h2>🤖 Consultor IA Especialista da Fábrica (Gemini 2.5 Flash + Groq)</h2>
 <p>Descreva o que deseja produzir ou pergunte como operar qualquer recurso. A IA responde em 4 níveis: <b>1) Passo a passo direto</b>, <b>2) Adaptação interna</b>, <b>3) Sugestão de ferramenta gratuita/open-source acoplável</b> ou <b>4) Regra de governança</b>.</p>
 <textarea id="pergGuia" rows="3" placeholder="Ex: Quero fazer um vídeo de 45s para Reels divulgando meu e-book com avatar falante e legendas dinâmicas..."></textarea>
 <button id="btnGuia" onclick="consultarGuiaIA()">🧭 Consultar Arquiteto & Especialista da Fábrica</button>
 <div id="respGuia" style="margin-top:12px;padding:12px;background:#0f172a;border-radius:6px;white-space:pre-wrap"></div></div>
-<div class="card"><h2>🔎 Busca Rápida no Manual & Bíblia Técnica</h2>
+<div class="card"><h2>🔎 Busca Rápida no Manual & Manual Técnico</h2>
 <input type="text" id="filtroGuia" onkeyup="filtrarManual()" placeholder="Digite uma palavra-chave para filtrar instantaneamente (ex: legenda, avatar, audiobook, auditoria, youtube, celula)..."></div>
 <div id="bibliaCompleta">
 <div class="card manual-item"><h3>📖 1. Arquitetura Soberana & Infraestrutura Custo Zero</h3>
@@ -43,3 +43,4 @@ table{width:100%;border-collapse:collapse;margin-top:10px}th,td{border:1px solid
 function filtrarManual(){const q=filtroGuia.value.toLowerCase();document.querySelectorAll(".manual-item").forEach(el=>{el.style.display=el.innerText.toLowerCase().includes(q)?"block":"none";});}
 function consultarGuiaIA(){const q=pergGuia.value.trim();if(!q){alert("Digite sua dúvida operacional.");return;}dispararOrdemCEO({estudio:"4",tipo_comando:"CONSULTA_GUIA_IA",comando:"CONSULTOR GUIA IA (4 NIVEIS: 1-Passo a passo direto nos Estudios 1/2/3; 2-Adaptacao interna; 3-Sugestao gratuita/open-source acoplavel; 4-Governanca CEO): "+q},"btnGuia","respGuia");}
 </script></body></html>
+
