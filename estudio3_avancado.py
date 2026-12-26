@@ -46,3 +46,20 @@ def gerar_schema_geo_llms(titulo, resumo, url_alvo="https://pages.dev"):
     open("relatorios/SCHEMA_SEO_GEO.json", "w", encoding="utf-8").write(json.dumps(schema, ensure_ascii=False, indent=2))
     open("relatorios/llms.txt", "w", encoding="utf-8").write(f"# {titulo}\n> {resumo[:300]}\n- Fonte: {url_alvo}\n")
     return "relatorios/SCHEMA_SEO_GEO.json"
+import subprocess
+from fabrica_producao_midia import obter_ffmpeg
+
+def gerar_audiograma_mp4(audio_mp3, capa_png="relatorios/THUMBNAIL_AB_CEO.png", saida_mp4="relatorios/AUDIOGRAMA_REELS_CEO.mp4"):
+    if not os.path.exists(audio_mp3): return ""
+    ff = obter_ffmpeg()
+    if not os.path.exists(capa_png):
+        Image.new("RGB", (1080, 1920), (15, 23, 42)).save(capa_png)
+    fc = "[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920[bg];[1:a]showwaves=s=960x220:mode=cline:colors=0xfacc15[sw];[bg][sw]overlay=(W-w)/2:H-360[v]"
+    subprocess.run([ff, "-y", "-loop", "1", "-i", capa_png, "-i", audio_mp3, "-filter_complex", fc, "-map", "[v]", "-map", "1:a", "-c:v", "libx264", "-preset", "veryfast", "-c:a", "aac", "-shortest", saida_mp4], capture_output=True, check=False)
+    return saida_mp4 if os.path.exists(saida_mp4) else ""
+
+def gerar_pacote_postagem(nicho, titulo, funil_link=""):
+    os.makedirs("relatorios", exist_ok=True)
+    txt = f"TITULO CTR: {titulo}\n\nDESCRICAO SEO:\nDescubra tudo sobre {nicho}. Acesse o material completo: {funil_link}\n\nTIMESTAMPS YOUTUBE:\n00:00 Introducao\n00:15 Ponto Principal\n00:45 Conclusao & Proximo Passo\n\nHASHTAGS:\n#{nicho.replace(' ','')} #Dicas #Conteudo #Ebook\n\nCOMENTARIO FIXADO:\nGaranta seu acesso aqui: {funil_link}\n"
+    open("relatorios/PACOTE_POSTAGEM_CEO.txt", "w", encoding="utf-8").write(txt)
+    return "relatorios/PACOTE_POSTAGEM_CEO.txt"
