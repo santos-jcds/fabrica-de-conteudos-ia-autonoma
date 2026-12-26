@@ -18,6 +18,8 @@ def marcar_celula(idx, nome, concluir_anterior=None):
 
 from roteador_estudios import salvar_contexto_estudio1, carregar_contexto_estudio1, gerar_audiobook_mp3, executar_extras_estudios
 ORDEM_COMPLETA = {}
+from estudio2_avancado import extrair_inteligencia_url, buscar_tendencias_tempo_real, buscar_perguntas_reais_autocomplete
+import re as _re_url
 def ler_ordem_ceo():
     ordem = {}
     if os.path.exists("ordem_ceo.json"):
@@ -142,6 +144,8 @@ DADOS EXATOS DA SOLICITACAO DO CEO:
 - Nicho Solicitado: {nicho}
 - Area Geografica / Mercados: {escopo}
 - Detalhes / Canal-Alvo / Ordem Direta: {pauta_in or 'Nenhum detalhe adicional'}
+- Dados Reais Extraidos de Links/Concorrentes: {' | '.join(filter(None, [extrair_inteligencia_url(u) for u in _re_url.findall(r'https?://[^\s|]+', pauta_in or '')])) or 'Nenhum link direto'}
+- Tendencias & Buscas Reais (Autocomplete): {' ; '.join(buscar_tendencias_tempo_real(nicho, escopo) + buscar_perguntas_reais_autocomplete(nicho)) or 'Radar padrao'}
 
 Responda OBRIGATORIAMENTE usando exatamente estas etiquetas (sem JSON, apenas texto rico abaixo de cada etiqueta):
 ===TESE===
@@ -191,6 +195,8 @@ Responda OBRIGATORIAMENTE usando exatamente estas etiquetas (sem JSON, apenas te
     art_html = dados["artigo_html"]
     marcar_celula(4, "Celula D - Midia, Voz Neural & Video 1080p (Agentes 13-15)", "C3")
     est_atual = str(ORDEM_COMPLETA.get("estudio") or "1")
+    if ORDEM_COMPLETA.get("voz_ceo"): os.environ["VOZ_CEO"] = str(ORDEM_COMPLETA["voz_ceo"])
+    if ORDEM_COMPLETA.get("tipo_legenda"): os.environ["TIPO_LEGENDA"] = str(ORDEM_COMPLETA["tipo_legenda"])
     if est_atual == "1" or ORDEM_COMPLETA.get("tipo_comando") == "RADAR_VIRAL_ESTUDIO2":
         salvar_contexto_estudio1(nicho, escopo, dados.get("tese_conselho", ""), dados.get("radar_tendencias", ""), dados.get("titulo_video", ""))
     if est_atual == "3" and ORDEM_COMPLETA.get("peca_estudio3") == "audiobook_mp3":
@@ -237,6 +243,7 @@ Responda OBRIGATORIAMENTE usando exatamente estas etiquetas (sem JSON, apenas te
 
 if __name__ == "__main__":
     main()
+
 
 
 
