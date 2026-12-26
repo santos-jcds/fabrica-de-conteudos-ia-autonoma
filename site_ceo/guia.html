@@ -1,0 +1,45 @@
+﻿<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Guia & Inteligência Operacional — Fábrica Autônoma</title>
+<style>body{background:#0b0f19;color:#e2e8f0;font-family:system-ui,sans-serif;margin:0;padding:16px;line-height:1.55}
+nav{display:flex;flex-wrap:wrap;gap:10px;background:#111827;padding:12px;border-radius:8px;margin-bottom:16px}
+nav a{color:#93c5fd;text-decoration:none;font-weight:600;padding:6px 12px;border-radius:6px}
+nav a.ativo{background:#1d4ed8;color:#fff}.card{background:#111827;padding:16px;border-radius:8px;border:1px solid #1f2937;margin-bottom:16px}
+input,textarea{width:100%;box-sizing:border-box;background:#1f2937;color:#fff;border:1px solid #374151;padding:10px;border-radius:6px;margin-top:6px}
+button{background:#2563eb;color:#fff;border:none;padding:12px 20px;border-radius:6px;font-weight:700;cursor:pointer;margin-top:10px;width:100%}
+.tag{display:inline-block;background:#1e3a8a;color:#93c5fd;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:700}
+table{width:100%;border-collapse:collapse;margin-top:10px}th,td{border:1px solid #374151;padding:8px;text-align:left;font-size:13px}th{background:#1f2937}</style></head><body>
+<nav><a href="index.html">🏭 1. Estúdio 1 (Central)</a><a href="videos.html">🎬 2. Estúdio 2 (Vídeos & Imagens)</a><a href="textos.html">📚 3. Estúdio 3 (Textos & Áudio)</a><a href="guia.html" class="ativo">🧭 4. Guia IA & Bíblia Técnica</a></nav>
+<div class="card" style="border-color:#3b82f6"><h2>🤖 Consultor IA Especialista da Fábrica (Gemini 2.5 Flash + Groq)</h2>
+<p>Descreva o que deseja produzir ou pergunte como operar qualquer recurso. A IA responde em 4 níveis: <b>1) Passo a passo direto</b>, <b>2) Adaptação interna</b>, <b>3) Sugestão de ferramenta gratuita/open-source acoplável</b> ou <b>4) Regra de governança</b>.</p>
+<textarea id="pergGuia" rows="3" placeholder="Ex: Quero fazer um vídeo de 45s para Reels divulgando meu e-book com avatar falante e legendas dinâmicas..."></textarea>
+<button id="btnGuia" onclick="consultarGuiaIA()">🧭 Consultar Arquiteto & Especialista da Fábrica</button>
+<div id="respGuia" style="margin-top:12px;padding:12px;background:#0f172a;border-radius:6px;white-space:pre-wrap"></div></div>
+<div class="card"><h2>🔎 Busca Rápida no Manual & Bíblia Técnica</h2>
+<input type="text" id="filtroGuia" onkeyup="filtrarManual()" placeholder="Digite uma palavra-chave para filtrar instantaneamente (ex: legenda, avatar, audiobook, auditoria, youtube, celula)..."></div>
+<div id="bibliaCompleta">
+<div class="card manual-item"><h3>📖 1. Arquitetura Soberana & Infraestrutura Custo Zero</h3>
+<p><b>Motores IA:</b> Google AI Studio (gemini-2.5-flash) e Groq Cloud (llama-3.3-70b-versatile).<br>
+<b>Nuvem & Rede:</b> GitHub Actions (execução Python), Cloudflare Workers + KV (COFRE_CEO) e Cloudflare Pages (4 páginas independentes).<br>
+<b>Mídia & Áudio:</b> Edge-TTS (322 vozes em 75 idiomas com ajuste de pitch/rate e sanitizador limpar_texto_narracao), FFmpeg (vídeos 1080p, legendas dinâmicas .ass, auto-ducking e Ken Burns), 6+ fontes MP4 gratuitas, 70 trilhas CC0, Pillow, ReportLab, yt-dlp e Trafilatura.<br>
+<b>Governança CEO:</b> Nenhuma publicação ocorre sem aprovação explícita do CEO na Sala de Revisão Interna. YouTube: Brand Accounts (5 a 8 canais por Conta Google) + Verificação Avançada (ciclo 3 dias).</p></div>
+<div class="card manual-item"><h3>🏭 2. Mapa das 11 Tríades (33 Agentes) & Funcionamento Interno</h3>
+<p><b>Nível 0 — Conselho (Agentes 1–3):</b> Síntese executiva, validação de nicho/área geográfica e alinhamento com a Matriz de 5 Pilares (2/5 informativos + 3/5 narrativos).<br>
+<b>Célula A — Radar Global (Agentes 4–6):</b> Pesquisa multi-redes, extração yt-dlp/Trafilatura, Google News RSS e engenharia reversa de canais/vídeos.<br>
+<b>Célula B — Roteiros TV (Agentes 7–9):</b> Estruturação modular de roteiros curtos e longos (10s a 60+ min) com retenção.<br>
+<b>Célula C — Transcriação (Agentes 10–12):</b> Adaptação cultural nativa para PT-BR, EN-US, ES-LatAM e outros mercados.<br>
+<b>Célula D — Mídia & Voz (Agentes 13–15):</b> Sanitização de texto, Edge-TTS por idade, legendas dinâmicas, avatares falantes, recorte de fundo e FFmpeg.<br>
+<b>Célula E — Blogs & E-books (Agentes 16–18):</b> Artigos SEO/GEO com JSON-LD + llms.txt, e-books (.pdf, .docx, .md) e pins/infográficos PNG.</p></div>
+<div class="card manual-item"><h3>🛡️ 3. Células F a I, Auditoria Regra Nº 11 & Auto-Reparo</h3>
+<p><b>Célula F — BI & Métricas (Agentes 19–21):</b> Monitoramento de KPIs, retenção e diagnóstico de conversão.<br>
+<b>Célula G — Corregedoria & Auditoria (Agentes 22–24):</b> Validação rigorosa (Gates 0 a 5: Sintaxe Python, Worker/KV HTTP 200, Pages ativo, GitHub API, Node/Wrangler e Parser Anti-Quebra de todas as células). Bloqueia saídas vazias e aciona auto-reparo.<br>
+<b>Célula H1 — Algoritmos & TV 2027 (Agentes 25–27):</b> Adequação às regras de recomendação, formatos verticais/horizontais e séries.<br>
+<b>Célula H2 — CTR & Thumbnails A/B (Agentes 28–30):</b> Títulos duplos de alto clique e geração de capas PNG (1280x720 e 1080x1920).<br>
+<b>Célula I — Monetização & Funis (Agentes 31–33):</b> Integração de ofertas, links de e-books, afiliados e páginas de captura.</p></div>
+<div class="card manual-item"><h3>🔗 4. Guia Rápido dos 3 Estúdios & Operação Conjunta</h3>
+<p><b>Estúdio 1 (Central — index.html):</b> Pesquisa de mercado (país ou global), console de ordens diretas e Sala de Revisão Interna. Salva contexto automático para os Estúdios 2 e 3.<br>
+<b>Estúdio 2 (Vídeos & Imagens — videos.html):</b> Radar de Vídeos Virais + Raio-X de canal/vídeo em PT-BR; controles desvinculados (lote aberto, proporção separada da duração, 12 estilos visuais, 54 vozes por idade, 70 trilhas CC0, legendas dinâmicas, avatar falante e recorte de fundo).<br>
+<b>Estúdio 3 (Textos & Áudio — textos.html):</b> Artigos SEO/GEO por tempo de leitura, E-books (.pdf/.docx/.md), Pins/Infográficos PNG e Audiobook MP3 ilimitado.</p></div></div>
+<script src="ceo_core.js"></script>
+<script>
+function filtrarManual(){const q=filtroGuia.value.toLowerCase();document.querySelectorAll(".manual-item").forEach(el=>{el.style.display=el.innerText.toLowerCase().includes(q)?"block":"none";});}
+function consultarGuiaIA(){const q=pergGuia.value.trim();if(!q){alert("Digite sua dúvida operacional.");return;}dispararOrdemCEO({estudio:"4",tipo_comando:"CONSULTA_GUIA_IA",comando:"CONSULTOR GUIA IA (4 NIVEIS: 1-Passo a passo direto nos Estudios 1/2/3; 2-Adaptacao interna; 3-Sugestao gratuita/open-source acoplavel; 4-Governanca CEO): "+q},"btnGuia","respGuia");}
+</script></body></html>
