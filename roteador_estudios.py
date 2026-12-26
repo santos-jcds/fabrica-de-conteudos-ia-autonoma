@@ -51,16 +51,18 @@ def gerar_audiobook_mp3(texto, voz_ceo="pt-BR-maduro-65", saida="relatorios/AUDI
     subprocess.run([ff, "-y", "-f", "concat", "-safe", "0", "-i", lista_txt, "-c", "copy", saida], capture_output=True, check=False)
     return saida if os.path.exists(saida) else (partes[0] if partes else "")
 from estudio2_avancado import extrair_inteligencia_url, buscar_tendencias_tempo_real, processar_camadas_avancadas_e2
-from estudio3_avancado import gerar_ebook_pdf_comercial, gerar_pin_infografico_png, gerar_schema_geo_llms
+from estudio3_avancado import gerar_ebook_pdf_comercial, gerar_pin_infografico_png, gerar_schema_geo_llms, gerar_audiograma_mp4, gerar_pacote_postagem
 
 def executar_extras_estudios(ordem, nicho, texto_base):
     est = str(ordem.get("estudio") or "1")
     funil = ordem.get("funil") or ""
+    gerar_pacote_postagem(nicho, nicho, funil)
     if est == "2":
         return processar_camadas_avancadas_e2(nicho, texto_base, usar_avatar=(ordem.get("modo_avatar")=="avatar_falante"), usar_rembg=(ordem.get("modo_avatar")=="rembg_cenario"), usar_musica_ia=(ordem.get("pos_e2")=="musica_ia_original"))
     if est == "3":
         gerar_ebook_pdf_comercial(nicho, texto_base, funil)
         gerar_pin_infografico_png(nicho, [l for l in texto_base.splitlines() if l.strip()][:6])
         gerar_schema_geo_llms(nicho, texto_base)
+        if os.path.exists("relatorios/AUDIOBOOK_COMPLETO_CEO.mp3"): gerar_audiograma_mp4("relatorios/AUDIOBOOK_COMPLETO_CEO.mp3")
         return {"pdf": "relatorios/EBOOK_COMERCIAL_CEO.pdf", "pin": "relatorios/PIN_PINTEREST_1000x1500.png", "seo_geo": "relatorios/SCHEMA_SEO_GEO.json"}
     return {}
