@@ -196,7 +196,8 @@ Responda OBRIGATORIAMENTE usando exatamente estas etiquetas (sem JSON, apenas te
     if est_atual == "3" and ORDEM_COMPLETA.get("peca_estudio3") == "audiobook_mp3":
         txt_ab = ORDEM_COMPLETA.get("comando") or "\n\n".join(caps_list)
         gerar_audiobook_mp3(txt_ab, voz_ceo=ORDEM_COMPLETA.get("voz_ceo", "pt-BR-maduro-65"))
-    executar_extras_estudios(ORDEM_COMPLETA, nicho, '\n'.join(caps_list))\n    pacote = produzir_pacote_revisao_ceo(nicho, caps_list, termos_pix, art_html)
+    executar_extras_estudios(ORDEM_COMPLETA, nicho, chr(10).join(caps_list))
+    pacote = produzir_pacote_revisao_ceo(nicho, caps_list, termos_pix, art_html)
     ok_cD = pacote.get("tamanho_mb", 0) > 0
     marcar_celula(5, "Celula E - Blogs SEO/GEO & Word (Agentes 16-18)", "C4")
     ok_cE, _ = auditar_celula_real("Celula E", art_html, 150)
@@ -236,6 +237,7 @@ Responda OBRIGATORIAMENTE usando exatamente estas etiquetas (sem JSON, apenas te
 
 if __name__ == "__main__":
     main()
+
 
 
 
