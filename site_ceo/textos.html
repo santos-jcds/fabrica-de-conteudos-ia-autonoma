@@ -1,0 +1,40 @@
+﻿<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Estúdio 3 — Textos, E-books & Áudio</title>
+<style>body{background:#0b0f19;color:#e2e8f0;font-family:system-ui,sans-serif;margin:0;padding:16px}
+nav{display:flex;gap:12px;background:#111827;padding:12px;border-radius:8px;margin-bottom:16px}
+nav a{color:#93c5fd;text-decoration:none;font-weight:600;padding:6px 12px;border-radius:6px}
+nav a.ativo{background:#1d4ed8;color:#fff}.card{background:#111827;padding:16px;border-radius:8px;border:1px solid #1f2937}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:12px}
+label{display:block;font-size:13px;color:#9ca3af;margin-bottom:4px}
+input,select,textarea{width:100%;box-sizing:border-box;background:#1f2937;color:#fff;border:1px solid #374151;padding:8px;border-radius:6px}
+button{background:#2563eb;color:#fff;border:none;padding:12px 20px;border-radius:6px;font-weight:700;cursor:pointer;width:100%}
+button:disabled{opacity:.5}</style></head><body>
+<nav><a href="index.html">🏭 1. Fábrica Autônoma (33 Agentes)</a><a href="videos.html">🎬 2. Estúdio de Vídeos</a><a href="textos.html" class="ativo">📚 3. Estúdio Blogs, E-books & Áudio</a></nav>
+<div class="card"><h2>📚 Estúdio 3 — Textos SEO/GEO, E-books, Pins, Sites & Audiobooks</h2>
+<div class="grid">
+<div><label>Tipo de Peça Digital</label><select id="peca_estudio3">
+<option value="artigo_seo">Artigo SEO/GEO Completo (HTML + MD)</option>
+<option value="capitulo_ebook">Capítulo de E-book (.docx / .md)</option>
+<option value="pins_pinterest">Kit Pins Pinterest Virais (1000x1500)</option>
+<option value="pagina_site">Página de Site / Captura para E-book</option>
+<option value="audiobook_mp3">Conversor E-book/Texto em Audiobook MP3 (Sem Limite)</option></select></div>
+<div><label>Métrica de Extensão Livre</label><select id="metrica_ext">
+<option value="minutos">Tempo de Leitura (Minutos)</option>
+<option value="palavras">Número de Palavras</option>
+<option value="paginas">Número de Páginas</option></select></div>
+<div><label>Valor da Extensão (Ex: 10, 1500, 12)</label><input type="number" id="valor_ext" value="10" min="1"></div>
+</div>
+<div class="grid">
+<div><label>Idioma & Voz (Audiobook / Narração)</label><select id="voz_txt">
+<option value="pt-BR-maduro-65">PT-BR Homem Maduro (~65 anos — E-book/Sábio)</option>
+<option value="pt-BR-adulto-35">PT-BR Homem Adulto (35 anos)</option>
+<option value="pt-BR-mulher-60">PT-BR Mulher Madura (60 anos)</option>
+<option value="en-US-maduro-65">EN-US Homem Maduro (~65 anos)</option>
+<option value="es-LatAM-maduro-65">ES-LatAM Homem Maduro (~65 anos)</option></select></div>
+<div><label>Funil Orgânico / Oferta & Link CTA</label><input type="text" id="funil_txt" placeholder="Ex: E-book Guia Definitivo — https://..."></div>
+</div>
+<div><label>Tema, Micro-Nicho ou Texto Completo para Converter em Audiobook (Fatiamento Automático)</label>
+<textarea id="conteudo_txt" rows="6" placeholder="Cole aqui o capítulo/texto completo ou descreva a pauta do artigo/e-book..."></textarea></div><br>
+<button id="btnTxt" onclick="enviarTexto()">📚 Gerar Material no Estúdio 3 (Retido CEO)</button>
+<p id="stTxt" style="color:#60a5fa;font-weight:600"></p></div>
+<script src="ceo_core.js"></script>
+<script>function enviarTexto(){dispararOrdemCEO({estudio:"3",peca_estudio3:peca_estudio3.value,extensao:metrica_ext.value+"_"+valor_ext.value,voz_ceo:voz_txt.value,funil:funil_txt.value,comando:conteudo_txt.value},"btnTxt","stTxt");}</script></body></html>
