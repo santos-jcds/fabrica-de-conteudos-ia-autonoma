@@ -118,9 +118,16 @@ def limpar_texto_narracao(t):
     t = _re_tts.sub(r'\s+', ' ', t).strip()
     return t
 
-async def sintetizar_com_legenda(texto, saida_mp3, saida_srt, voz="pt-BR-AntonioNeural"):
+
+def resolver_voz_e_idade(voz_selecionada):
+    if "|" in (voz_selecionada or ""):
+        partes = voz_selecionada.split("|")
+        return partes[0].strip(), partes[1].strip(), partes[2].strip()
+    return (voz_selecionada or "pt-BR-AntonioNeural"), "-6Hz", "-5%"
+
+async def sintetizar_com_legenda(texto, saida_mp3, saida_srt, voz="pt-BR-AntonioNeural", pitch="-6Hz", rate="-5%"):
     texto = limpar_texto_narracao(texto)
-    comm = edge_tts.Communicate(texto, voz)
+    comm = edge_tts.Communicate(texto, voz, pitch=pitch, rate=rate)
     sub = edge_tts.SubMaker()
     with open(saida_mp3, "wb") as f_mp3:
         async for chunk in comm.stream():
@@ -137,7 +144,8 @@ def montar_video_dinamico(lista_mp3, lista_midia, saida_final, texto_completo=""
     audio_full = "producao_pronta/capitulos/narracao_completa.mp3"
     srt_full = "producao_pronta/capitulos/legendas.srt"
     try:
-        asyncio.run(sintetizar_com_legenda(texto_completo or "Conteudo produzido pela Fabrica Autonoma.", audio_full, srt_full))
+        v_id, v_pitch, v_rate = resolver_voz_e_idade(os.environ.get("VOZ_CEO", "pt-BR-AntonioNeural|-6Hz|-5%"))
+        asyncio.run(sintetizar_com_legenda(texto_completo or "Conteudo produzido pela Fabrica Autonoma.", audio_full, srt_full, voz=v_id, pitch=v_pitch, rate=v_rate))
     except Exception:
         return False
     if not os.path.exists(audio_full) or os.path.getsize(audio_full) < 2000:
@@ -227,3 +235,4 @@ def produzir_pacote_revisao_ceo(nicho, capitulos_texto, termos_visuais, artigo_h
         "total_cortes": len(cortes),
         "clipes_pixabay": len(midias)
     }
+
