@@ -16,7 +16,7 @@ def marcar_celula(idx, nome, concluir_anterior=None):
     except Exception:
         pass
 
-from roteador_estudios import salvar_contexto_estudio1, carregar_contexto_estudio1, gerar_audiobook_mp3
+from roteador_estudios import salvar_contexto_estudio1, carregar_contexto_estudio1, gerar_audiobook_mp3, executar_extras_estudios
 ORDEM_COMPLETA = {}
 def ler_ordem_ceo():
     ordem = {}
@@ -103,7 +103,7 @@ def chamar_ia_validada(prompt):
             hdr = {"Authorization": f"Bearer {qk}", "Content-Type": "application/json"}
             rm = requests.get(f"{b_q}/models", headers=hdr, timeout=20)
             mods_q = [m["id"] for m in rm.json().get("data", []) if "whisper" not in m["id"] and "guard" not in m["id"] and "oss" not in m["id"]] if rm.status_code == 200 else []
-            preferidos_q = [m for m in mods_q if "llama-3.3" in m or "llama-3.1" in m or "llama" in m or "gemma" in m] + mods_q
+            preferidos_q = [m for m in mods_q if "llama-3.3" in m or "llama-3.3-70b-versatile" in m or "llama" in m or "gemma" in m] + mods_q
             for m_q in dict.fromkeys(preferidos_q[:4]):
                 r = requests.post(f"{b_q}/chat/completions", headers=hdr, json={"model": m_q, "messages": [{"role": "user", "content": prompt}], "temperature": 0.6}, timeout=75)
                 if r.status_code == 200:
@@ -196,7 +196,7 @@ Responda OBRIGATORIAMENTE usando exatamente estas etiquetas (sem JSON, apenas te
     if est_atual == "3" and ORDEM_COMPLETA.get("peca_estudio3") == "audiobook_mp3":
         txt_ab = ORDEM_COMPLETA.get("comando") or "\n\n".join(caps_list)
         gerar_audiobook_mp3(txt_ab, voz_ceo=ORDEM_COMPLETA.get("voz_ceo", "pt-BR-maduro-65"))
-    pacote = produzir_pacote_revisao_ceo(nicho, caps_list, termos_pix, art_html)
+    executar_extras_estudios(ORDEM_COMPLETA, nicho, '\n'.join(caps_list))\n    pacote = produzir_pacote_revisao_ceo(nicho, caps_list, termos_pix, art_html)
     ok_cD = pacote.get("tamanho_mb", 0) > 0
     marcar_celula(5, "Celula E - Blogs SEO/GEO & Word (Agentes 16-18)", "C4")
     ok_cE, _ = auditar_celula_real("Celula E", art_html, 150)
@@ -236,4 +236,6 @@ Responda OBRIGATORIAMENTE usando exatamente estas etiquetas (sem JSON, apenas te
 
 if __name__ == "__main__":
     main()
+
+
 
