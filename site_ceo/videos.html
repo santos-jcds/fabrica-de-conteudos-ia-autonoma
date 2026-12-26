@@ -8,7 +8,7 @@ label{display:block;font-size:13px;color:#9ca3af;margin-bottom:4px}
 input,select,textarea{width:100%;box-sizing:border-box;background:#1f2937;color:#fff;border:1px solid #374151;padding:8px;border-radius:6px}
 button{background:#2563eb;color:#fff;border:none;padding:12px 20px;border-radius:6px;font-weight:700;cursor:pointer;width:100%}
 button:disabled{opacity:.5}</style></head><body>
-<nav><a href="index.html">🏭 1. Fábrica Autônoma (33 Agentes)</a><a href="videos.html" class="ativo">🎬 2. Estúdio de Vídeos</a><a href="textos.html">📚 3. Estúdio Blogs, E-books & Áudio</a></nav>
+<nav><a href="index.html">🏭 1. Fábrica Autônoma (33 Agentes)</a><a href="videos.html" class="ativo">🎬 2. Estúdio de Vídeos</a><a href="textos.html">📚 3. Estúdio Blogs, E-books & Áudio</a> <a href="guia.html">🧭 4. Guia IA & Bíblia</a></nav>
 <div class="card" style="margin-bottom:16px;border-color:#2563eb">
 <h2>🔍 Radar de Vídeos Virais & Raio-X de Canal/Vídeo (Relatório em PT-BR)</h2>
 <div class="grid">
@@ -169,9 +169,15 @@ button:disabled{opacity:.5}</style></head><body>
 </div>
 <div class="grid"><div><label>Nicho, Tema ou Link de Referência</label><textarea id="pauta_vid" rows="3"></textarea></div>
 <div><label>Funil / Link de E-book ou Afiliado (Opcional)</label><input type="text" id="funil_vid" placeholder="https://..."></div></div>
-<button id="btnVid" onclick="enviarVideo()">🎬 Produzir Vídeo(s) no Estúdio 2 (Retido CEO)</button>
+<div class="grid">
+<div><label>Legendas na Tela</label><select id="tipo_legenda"><option value="dinamica">Dinâmicas Palavra por Palavra (Estilo Reels/Shorts)</option><option value="simples">Legenda Padrão em Bloco</option><option value="sem">Sem Legenda</option></select></div>
+<div><label>Avatar & Recorte de Fundo</label><select id="modo_avatar"><option value="cenas">Cenas / Estilo Visual Normal</option><option value="avatar_falante">Avatar Falante (Apresentador / Personagem)</option><option value="rembg_cenario">Recorte de Fundo (BiRefNet) + Cenário Dinâmico</option></select></div>
+<div><label>Trilha Sonora & Pós-Produção</label><select id="pos_e2"><option value="ducking_kenburns">Auto-Ducking + Movimento Ken Burns + Thumb PNG</option><option value="musica_ia_original">Gerar Música Original IA + Auto-Ducking + Thumb PNG</option><option value="padrao">Renderização Padrão</option></select></div>
+</div><button id="btnVid" onclick="enviarVideo()">🎬 Produzir Vídeo(s) no Estúdio 2 (Retido CEO)</button>
 <p id="stVid" style="color:#60a5fa;font-weight:600"></p></div>
 <script src="ceo_core.js"></script>
 <script>function buscarVirais(){dispararOrdemCEO({estudio:"2",tipo_comando:"RADAR_VIRAL_ESTUDIO2",nicho:rv_tema.value,mercados:rv_geo.value||"Global",comando:"RADAR VIRAL ESTUDIO 2 | Tema: "+(rv_tema.value||"Global")+" | Link Alvo: "+(rv_link.value||"Nenhum")+" | Geo: "+(rv_geo.value||"Global")+" | Traduzir 100% para PT-BR e decompor nos 5 Pilares."},"btnRv","stRv");}
-function enviarVideo(){dispararOrdemCEO({estudio:"2",modo_lote:modo_prod.value+"_"+qtd_lote.value,formato_video:formato_video.value+"_"+duracao_exata.value,estilo_visual:estilo_visual.value,modo_ref:modo_ref.value,voz_ceo:voz_ceo.value,trilha_cco:trilha_cco.value,comando:pauta_vid.value,funil:funil_vid.value},"btnVid","stVid");}</script></body></html>
+function enviarVideo(){dispararOrdemCEO({estudio:"2",modo_lote:modo_prod.value+"_"+qtd_lote.value,formato_video:formato_video.value+"_"+duracao_exata.value,estilo_visual:estilo_visual.value,modo_ref:modo_ref.value,voz_ceo:voz_ceo.value,trilha_cco:trilha_cco.value,tipo_legenda:tipo_legenda.value,modo_avatar:modo_avatar.value,pos_e2:pos_e2.value,comando:pauta_vid.value,funil:funil_vid.value},"btnVid","stVid");}</script></body></html>
+
+
 
