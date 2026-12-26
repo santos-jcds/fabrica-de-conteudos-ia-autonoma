@@ -1,0 +1,47 @@
+﻿<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Estúdio 2 — Vídeos (Fábrica Autônoma)</title>
+<style>body{background:#0b0f19;color:#e2e8f0;font-family:system-ui,sans-serif;margin:0;padding:16px}
+nav{display:flex;gap:12px;background:#111827;padding:12px;border-radius:8px;margin-bottom:16px}
+nav a{color:#93c5fd;text-decoration:none;font-weight:600;padding:6px 12px;border-radius:6px}
+nav a.ativo{background:#1d4ed8;color:#fff}.card{background:#111827;padding:16px;border-radius:8px;border:1px solid #1f2937}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:12px}
+label{display:block;font-size:13px;color:#9ca3af;margin-bottom:4px}
+input,select,textarea{width:100%;box-sizing:border-box;background:#1f2937;color:#fff;border:1px solid #374151;padding:8px;border-radius:6px}
+button{background:#2563eb;color:#fff;border:none;padding:12px 20px;border-radius:6px;font-weight:700;cursor:pointer;width:100%}
+button:disabled{opacity:.5}</style></head><body>
+<nav><a href="index.html">🏭 1. Fábrica Autônoma (33 Agentes)</a><a href="videos.html" class="ativo">🎬 2. Estúdio de Vídeos</a><a href="textos.html">📚 3. Estúdio Blogs, E-books & Áudio</a></nav>
+<div class="card"><h2>🎬 Estúdio 2 — Produção de Vídeos (Controles Desvinculados)</h2>
+<div class="grid">
+<div><label>Modo de Produção</label><select id="modo_prod"><option value="individual">Individual (1 Vídeo)</option><option value="lote">Em Lote (Múltiplos Roteiros)</option></select></div>
+<div><label>Qtd. de Vídeos (Recomendado até 10)</label><input type="number" id="qtd_lote" value="1" min="1" max="50"></div>
+<div><label>Formato / Proporção</label><select id="formato_video"><option value="9:16">9:16 Vertical (Shorts/Reels/TikTok)</option><option value="16:9">16:9 Horizontal (YouTube)</option><option value="1:1">1:1 Quadrado</option><option value="4:5">4:5 Feed</option><option value="21:9">21:9 Cinema</option></select></div>
+<div><label>Duração Exata (Ex: 45s, 3min, 25min)</label><input type="text" id="duracao_exata" value="60s"></div>
+</div>
+<div class="grid">
+<div><label>Estilo Visual (Trava de Consistência)</label><select id="estilo_visual">
+<option value="clipes_reais">01. Clipes Reais (6+ Fontes MP4 Gratuitas)</option><option value="ultra_realista">02. Ultra-Realista Cinematográfico</option>
+<option value="3d_pixar">03. Animação 3D Estilo Pixar</option><option value="lego_3d">04. Animação Lego 3D</option>
+<option value="bonecos_palitos">05. Bonecos Palitos Minimalistas</option><option value="anime_manga">06. Anime / Mangá</option>
+<option value="pintura_digital">07. Pintura Digital Artística</option><option value="hq_noir">08. HQ Noir Dramático</option>
+<option value="doc_35mm">09. Documentário 35mm</option><option value="stop_motion">10. Stop-Motion</option>
+<option value="cyberpunk">11. Cyberpunk Neon</option><option value="low_poly">12. Low-Poly 3D</option></select></div>
+<div><label>Mídia e Referência</label><select id="modo_ref">
+<option value="texto">Texto / Pauta Original</option>
+<option value="img2vid">Movimento em Imagem (Image-to-Video)</option>
+<option value="viral_2_5">Remodelagem Viral (2/5 Informativo)</option>
+<option value="viral_3_5">Remodelagem Viral (3/5 Narrativo)</option></select></div>
+<div><label>Voz Neural (Idioma & Idade)</label><select id="voz_ceo">
+<option value="pt-BR-maduro-65">PT-BR Homem Maduro (~65 anos)</option>
+<option value="pt-BR-adulto-35">PT-BR Homem Adulto (35 anos)</option>
+<option value="pt-BR-mulher-60">PT-BR Mulher Madura (60 anos)</option>
+<option value="en-US-maduro-65">EN-US Homem Maduro (~65 anos)</option>
+<option value="es-LatAM-maduro-65">ES-LatAM Homem Maduro (~65 anos)</option></select></div>
+<div><label>Trilha CC0 (Banco 35)</label><select id="trilha_cco">
+<option value="01_piano">01. Piano Emocional</option><option value="12_ambient">12. Ambient Cinemático</option>
+<option value="18_lofi">18. Lo-Fi Storytelling</option><option value="35_sem_trilha">35. Sem Trilha</option></select></div>
+</div>
+<div class="grid"><div><label>Nicho, Tema ou Link de Referência</label><textarea id="pauta_vid" rows="3"></textarea></div>
+<div><label>Funil / Link de E-book ou Afiliado (Opcional)</label><input type="text" id="funil_vid" placeholder="https://..."></div></div>
+<button id="btnVid" onclick="enviarVideo()">🎬 Produzir Vídeo(s) no Estúdio 2 (Retido CEO)</button>
+<p id="stVid" style="color:#60a5fa;font-weight:600"></p></div>
+<script src="ceo_core.js"></script>
+<script>function enviarVideo(){dispararOrdemCEO({estudio:"2",modo_lote:modo_prod.value+"_"+qtd_lote.value,formato_video:formato_video.value+"_"+duracao_exata.value,estilo_visual:estilo_visual.value,modo_ref:modo_ref.value,voz_ceo:voz_ceo.value,trilha_cco:trilha_cco.value,comando:pauta_vid.value,funil:funil_vid.value},"btnVid","stVid");}</script></body></html>
