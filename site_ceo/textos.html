@@ -8,12 +8,12 @@ label{display:block;font-size:13px;color:#9ca3af;margin-bottom:4px}
 input,select,textarea{width:100%;box-sizing:border-box;background:#1f2937;color:#fff;border:1px solid #374151;padding:8px;border-radius:6px}
 button{background:#2563eb;color:#fff;border:none;padding:12px 20px;border-radius:6px;font-weight:700;cursor:pointer;width:100%}
 button:disabled{opacity:.5}</style></head><body>
-<nav><a href="index.html">🏭 1. Fábrica Autônoma (33 Agentes)</a><a href="videos.html">🎬 2. Estúdio de Vídeos</a><a href="textos.html" class="ativo">📚 3. Estúdio Blogs, E-books & Áudio</a></nav>
+<nav><a href="index.html">🏭 1. Fábrica Autônoma (33 Agentes)</a><a href="videos.html">🎬 2. Estúdio de Vídeos</a><a href="textos.html" class="ativo">📚 3. Estúdio Blogs, E-books & Áudio</a> <a href="guia.html">🧭 4. Guia IA & Bíblia</a></nav>
 <div class="card"><h2>📚 Estúdio 3 — Textos SEO/GEO, E-books, Pins, Sites & Audiobooks</h2>
 <div class="grid">
 <div><label>Tipo de Peça Digital</label><select id="peca_estudio3">
 <option value="artigo_seo">Artigo SEO/GEO Completo (HTML + MD)</option>
-<option value="capitulo_ebook">Capítulo de E-book (.docx / .md)</option>
+<option value="capitulo_ebook">E-book Completo Diagramado (.pdf + .docx + .md)</option><option value="infografico_carrossel">Infográfico / Carrossel Visual PNG (1080x1350)</option>
 <option value="pins_pinterest">Kit Pins Pinterest Virais (1000x1500)</option>
 <option value="pagina_site">Página de Site / Captura para E-book</option>
 <option value="audiobook_mp3">Conversor E-book/Texto em Audiobook MP3 (Sem Limite)</option></select></div>
@@ -84,7 +84,9 @@ button:disabled{opacity:.5}</style></head><body>
 </div>
 <div><label>Tema, Micro-Nicho ou Texto Completo para Converter em Audiobook (Fatiamento Automático)</label>
 <textarea id="conteudo_txt" rows="6" placeholder="Cole aqui o capítulo/texto completo ou descreva a pauta do artigo/e-book..."></textarea></div><br>
-<button id="btnTxt" onclick="enviarTexto()">📚 Gerar Material no Estúdio 3 (Retido CEO)</button>
+<div class="grid"><div><label>Otimização SEO & GEO (Buscas IA)</label><select id="seo_geo_e3"><option value="schema_llms">Ativar Schema JSON-LD + llms.txt + Escaneabilidade</option><option value="padrao">HTML / Markdown Padrão</option></select></div></div><button id="btnTxt" onclick="enviarTexto()">📚 Gerar Material no Estúdio 3 (Retido CEO)</button>
 <p id="stTxt" style="color:#60a5fa;font-weight:600"></p></div>
 <script src="ceo_core.js"></script>
-<script>function enviarTexto(){dispararOrdemCEO({estudio:"3",peca_estudio3:peca_estudio3.value,extensao:metrica_ext.value+"_"+valor_ext.value,voz_ceo:voz_txt.value,funil:funil_txt.value,comando:conteudo_txt.value},"btnTxt","stTxt");}</script></body></html>
+<script>function enviarTexto(){dispararOrdemCEO({estudio:"3",peca_estudio3:peca_estudio3.value,seo_geo:seo_geo_e3.value,extensao:metrica_ext.value+"_"+valor_ext.value,voz_ceo:voz_txt.value,funil:funil_txt.value,comando:conteudo_txt.value},"btnTxt","stTxt");}</script></body></html>
+
+
