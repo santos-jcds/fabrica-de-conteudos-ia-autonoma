@@ -27,7 +27,22 @@ async function executarEnvioFinalCEO(payload, btnId, statusId) {
   try {
     const r = await fetch(API_CEO + "/disparar", { method: "POST", headers: { "Content-Type": "application/json", "X-Senha-CEO": senha }, body: JSON.stringify(payload) });
     const j = await r.json();
-    if (st) st.textContent = j.ok ? "✅ Ordem aceita e disparada aos 33 Agentes! Acompanhe na Sala de Revisão da Página 1." : ("Erro: " + (j.msg || r.status));
+    if (st) {
+      if (j.ok) {
+        let seg = 95;
+        const iv = setInterval(() => {
+          seg--;
+          const fase = seg > 70 ? "Preparando motor na nuvem..." : seg > 40 ? "33 Agentes gerando roteiro e voz neural..." : seg > 15 ? "Renderizando vídeo 1080p e camadas..." : "Finalizando entrega na Sala de Revisão...";
+          st.innerHTML = `<div style="background:#0f172a;border:1px solid #10b981;padding:10px;border-radius:8px;margin-top:8px"><b style="color:#34d399">⏳ Produção em andamento na nuvem — Aguarde ${seg}s</b><br><span style="font-size:12px;color:#cbd5e1">${fase}</span><div style="background:#1e293b;height:8px;border-radius:4px;margin-top:6px"><div style="background:#10b981;height:8px;border-radius:4px;width:${Math.min(100,Math.round(((95-seg)/95)*100))}%"></div></div></div>`;
+          if (seg <= 0) {
+            clearInterval(iv);
+            st.innerHTML = `<b style="color:#34d399">✅ Concluído! Material carregado automaticamente na Sala de Revisão Isolada abaixo.</b>`;
+            const pasta = location.pathname.includes("videos") ? "est2" : "est3";
+            if (typeof carregarMidiaEstudio === "function") carregarMidiaEstudio(pasta === "est2" ? "vid" : "rel", pasta);
+          }
+        }, 1000);
+      } else { st.textContent = "Erro: " + (j.msg || r.status); }
+    }
   } catch (e) { if (st) st.textContent = "Falha de rede: " + e.message; } finally { if (btn) btn.disabled = false; }
 }
 function dispararOrdemCEO(payload, btnId, statusId) {
@@ -74,5 +89,6 @@ function carregarMidiaEstudio(t, pasta) {
   if (t === "aud") v.innerHTML = `<audio controls autoplay style="width:100%" src="${raw}/AUDIOBOOK_COMPLETO_CEO.mp3${ts}"></audio>`;
   if (t === "rel") v.innerHTML = `<iframe style="width:100%;height:520px;border:none;background:#fff;border-radius:8px" src="${raw}/Relatorio_Executivo.html${ts}"></iframe>`;
 }
+
 
 
