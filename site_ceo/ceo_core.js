@@ -25,20 +25,18 @@ async function executarEnvioFinalCEO(payload, btnId, statusId) {
   if (btn) btn.disabled = true;
   if (st) st.textContent = "Transmitindo ordem ao Cofre CEO e acionando Célula G...";
   try {
-    if (payload.estudio === "2" || payload.estudio === "3") { payload.pauta = "[ESTUDIO " + payload.estudio + "] " + (payload.pauta || payload.ordem || payload.comando || payload.nicho || ""); } const r = await fetch(API_CEO + "/disparar", { method: "POST", headers: { "Content-Type": "application/json", "X-Senha-CEO": senha }, body: JSON.stringify(payload) });
+    const estId = location.pathname.includes("videos") ? "est2" : location.pathname.includes("textos") ? "est3" : location.pathname.includes("guia") ? "est4" : "est1"; const txtBruto = (payload.ordem || payload.pauta || payload.comando || payload.nicho || ""); payload.estudio = estId.replace("est",""); payload.pauta = `[ORIGEM:${estId}] ` + txtBruto; payload.ordem = payload.pauta; const r = await fetch(API_CEO + "/disparar", { method: "POST", headers: { "Content-Type": "application/json", "X-Senha-CEO": senha }, body: JSON.stringify(payload) });
     const j = await r.json();
     if (st) {
       if (j.ok) {
-        let seg = 125;
-        const iv = setInterval(() => {
-          seg--;
-          const fase = seg > 70 ? "Preparando motor na nuvem..." : seg > 40 ? "33 Agentes gerando roteiro e voz neural..." : seg > 15 ? "Renderizando vídeo 1080p e camadas..." : "Finalizando entrega na Sala de Revisão...";
-          st.innerHTML = `<div style="background:#0f172a;border:1px solid #10b981;padding:10px;border-radius:8px;margin-top:8px"><b style="color:#34d399">⏳ Produção em andamento na nuvem — Aguarde ${seg}s</b><br><span style="font-size:12px;color:#cbd5e1">${fase}</span><div style="background:#1e293b;height:8px;border-radius:4px;margin-top:6px"><div style="background:#10b981;height:8px;border-radius:4px;width:${Math.min(100,Math.round(((125-seg)/125)*100))}%"></div></div></div>`;
-          if (seg <= 0) {
-            clearInterval(iv);
-            st.innerHTML = `<b style="color:#34d399">✅ Concluído! Material carregado automaticamente na Sala de Revisão Isolada abaixo.</b>`;
-            const pasta = location.pathname.includes("videos") ? "est2" : "est3";
-            if (typeof carregarMidiaEstudio === "function") carregarMidiaEstudio(pasta === "est2" ? "vid" : "rel", pasta);
+        let seg = 0; const pasta = location.pathname.includes("videos") ? "est2" : "est3";
+        const ghCheck = "https://" + "raw." + "githubusercontent.com" + "/santos-jcds/fabrica-de-conteudos-ia-autonoma/main/relatorios/" + pasta + "/Relatorio_Executivo.html";
+        let iniTxt = ""; fetch(ghCheck + "?t=" + Date.now()).then(r => r.ok ? r.text() : "").then(t => iniTxt = t).catch(()=>{});
+        const iv = setInterval(async () => {
+          seg++; const mm = String(Math.floor(seg/60)).padStart(2,"0"), ss = String(seg%60).padStart(2,"0");
+          st.innerHTML = `<div style="background:#0f172a;border:1px solid #3b82f6;padding:10px;border-radius:8px;margin-top:8px"><b style="color:#60a5fa">⏱ Tempo decorrido: ${mm}:${ss}</b> — <span style="color:#cbd5e1">33 Agentes produzindo na nuvem...</span></div>`;
+          if (seg >= 30 && seg % 8 === 0) {
+            try { const r = await fetch(ghCheck + "?t=" + Date.now()); if (r.ok) { const novo = await r.text(); if (novo && novo !== iniTxt) { clearInterval(iv); st.innerHTML = `<div style="background:#064e3b;border:2px solid #10b981;padding:10px;border-radius:8px;margin-top:8px"><b style="color:#34d399;font-size:16px">✅ OK! Material Pronto em ${mm}:${ss}</b> — Carregado na Sala de Revisão Isolada abaixo!</div>`; if (typeof carregarMidiaEstudio === "function") carregarMidiaEstudio(pasta === "est2" ? "vid" : "rel", pasta); } } } catch(e) {}
           }
         }, 1000);
       } else { st.textContent = "Erro: " + (j.msg || r.status); }
