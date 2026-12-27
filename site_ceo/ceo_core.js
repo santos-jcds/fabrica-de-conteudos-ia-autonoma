@@ -74,3 +74,4 @@ function carregarMidiaEstudio(t, pasta) {
   if (t === "aud") v.innerHTML = `<audio controls autoplay style="width:100%" src="${raw}/AUDIOBOOK_COMPLETO_CEO.mp3${ts}"></audio>`;
   if (t === "rel") v.innerHTML = `<iframe style="width:100%;height:520px;border:none;background:#fff;border-radius:8px" src="${raw}/Relatorio_Executivo.html${ts}"></iframe>`;
 }
+
