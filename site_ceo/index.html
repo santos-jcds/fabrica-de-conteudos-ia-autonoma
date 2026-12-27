@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Painel de Controle — Fábrica Autônoma (33 Agentes)</title>
+<title>Painel de Controle — Fábrica Autônoma (45 Agentes)</title>
 <style>
 body{font-family:Arial,sans-serif;background:#0b1120;color:#f8fafc;margin:0;padding:18px}
 .wrap{max-width:1280px;margin:auto}
@@ -32,7 +32,7 @@ input,textarea{width:100%;box-sizing:border-box;background:#0f172a;color:#f8fafc
 <div id="cofre-login" style="position:fixed;inset:0;background:#0b1120;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px">
   <div style="background:#1e293b;border:1px solid #38bdf8;border-radius:12px;padding:28px;max-width:400px;width:100%;text-align:center">
     <h2 style="margin-top:0;color:#38bdf8">Acesso Soberano do CEO</h2>
-    <p style="color:#94a3b8;font-size:13px">Fábrica Autônoma (33 Agentes / 11 Tríades)</p>
+    <p style="color:#94a3b8;font-size:13px">Fábrica Autônoma (45 Agentes / 11 Tríades)</p>
     <input id="senha-ceo" type="password" placeholder="Digite sua Senha Mestra do CEO">
     <button class="btn" style="width:100%" onclick="entrarCofre()">Desbloquear Painel</button>
     <p style="margin:12px 0 6px"><a href="#" style="color:#38bdf8;font-size:13px" onclick="recuperarPorEmail();return false">Esqueci minha senha (enviar código para santos.jcds@gmail.com)</a></p><div id="box-rec" style="display:none;margin-top:10px"><input id="cod-rec" placeholder="Código de 6 dígitos recebido no e-mail"><input id="nova-rec" type="password" placeholder="Crie sua nova senha"><button class="btn btn-g" style="width:100%" onclick="confirmarCodigoEmail()">Gravar Nova Senha</button></div><p id="erro-login" style="color:#f87171;font-size:13px;margin-bottom:0"></p>
@@ -41,7 +41,7 @@ input,textarea{width:100%;box-sizing:border-box;background:#0f172a;color:#f8fafc
 <div class="wrap">
   <div class="top">
     <div>
-      <h1>Fábrica Autônoma de Conteúdos &amp; Negócios Digitais (33 Agentes / 11 Tríades)</h1>
+      <h1>Fábrica Autônoma de Conteúdos &amp; Negócios Digitais (45 Agentes / 11 Tríades)</h1>
       <small style="color:#94a3b8">Governança Soberana do CEO | Revisão Obrigatória Antes de Postar | Trava 8h Ativa</small>
     </div>
     <div style="display:flex;gap:10px;align-items:center"><div id="status-geral" class="badge">● FÁBRICA ONLINE E PRONTA | <span id="relogio-br">--:-- Horas</span></div><button id="btn-instalar" class="btn" style="background:#0284c7;padding:7px 12px;font-size:12px" onclick="instalarAppCEO()">Baixar como Aplicativo</button><button class="btn" style="background:#475569;padding:7px 12px;font-size:12px" onclick="trocarSenhaLogado()">Alterar Senha</button><button class="btn" style="background:#dc2626;padding:7px 12px;font-size:12px" onclick="sairCofre()">Sair / Trancar</button></div>
@@ -60,7 +60,7 @@ input,textarea{width:100%;box-sizing:border-box;background:#0f172a;color:#f8fafc
   </div>
 <div class="grid2">
     <div style="display:flex;gap:10px;margin:14px 0;flex-wrap:wrap;background:#0f172a;padding:10px;border-radius:10px;border:1px solid #1e293b">
-  <a href="/index.html" class="btn" style="background:#0284c7;text-decoration:none">🏭 1. Fábrica Autônoma (33 Agentes)</a>
+  <a href="/index.html" class="btn" style="background:#0284c7;text-decoration:none">🏭 1. Fábrica Autônoma (45 Agentes)</a>
   <a href="/videos.html" class="btn" style="background:#7c3aed;text-decoration:none">🎬 2. Estúdio de Vídeos (Curtos & Longos)</a>
   <a href="/textos.html" class="btn" style="background:#059669;text-decoration:none">📚 3. Estúdio Textos, E-books & Audiobooks</a>
   <a href="/guia.html" class="btn" style="background:#d97706;text-decoration:none">🧭 4. Guia IA & Manual Técnico</a>
@@ -73,13 +73,13 @@ input,textarea{width:100%;box-sizing:border-box;background:#0f172a;color:#f8fafc
     </div>
     <div class="card">
       <h2>2. Console de Ordens Diretas do CEO (Linguagem Natural PT-BR)</h2>
-      <textarea id="in-ordem" rows="4" placeholder="Converse ou dê ordens diretas aos 33 Agentes (ex: 'Célula B, refaça o Capítulo 2 com tom investigativo' ou 'Célula D, evite cenas escuras')"></textarea>
+      <textarea id="in-ordem" rows="4" placeholder="Converse ou dê ordens diretas aos 45 Agentes (ex: 'Célula B, refaça o Capítulo 2 com tom investigativo' ou 'Célula D, evite cenas escuras')"></textarea>
       <button class="btn" onclick="enviarComando('ordem')">Transmitir Ordem Soberana aos Agentes</button>
     </div>
   </div>
 
   <div class="card">
-    <h2>Fábrica Viva — 11 Estações de Produção (33 Agentes em Operação)</h2>
+    <h2>Fábrica Viva — 11 Estações de Produção (45 Agentes em Operação)</h2>
     <div class="estacoes">
       <div class="sala"><div class="sala-top"><span><span class="pulso"></span>Nível 0 — Conselho (1–3)</span><input type="checkbox" checked></div><small style="color:#94a3b8">Decisão Executiva &amp; Síntese</small></div>
       <div class="sala"><div class="sala-top"><span><span class="pulso"></span>Célula A — Radar Global (4–6)</span><input type="checkbox" checked></div><small style="color:#94a3b8">Pesquisa Multi-Redes &amp; Raio-X</small></div>
@@ -206,7 +206,7 @@ async function enviarComando(tipo){
   const subE = document.getElementById("sub-etapa");
   box.style.display = "block";
   barra.style.width = "10%";
-  txtE.textContent = "⏳ Transmitindo comando para os 33 Agentes...";
+  txtE.textContent = "⏳ Transmitindo comando para os 45 Agentes...";
   const r = await fetch(API + "/disparar", { method: "POST", headers: {"Content-Type":"application/json", "X-Senha-CEO": SENHA_ATIVA}, body: JSON.stringify(payload) });
   if(r.status === 401){ localStorage.removeItem("ceo_key"); location.reload(); return; }
   const j = await r.json();
