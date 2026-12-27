@@ -1,5 +1,5 @@
 ﻿const API_CEO = "https://fabrica-api-ceo.santos-jcds.workers.dev";
-function getSenhaCEO() { return sessionStorage.getItem("ceo_pass") || ""; }
+function getSenhaCEO() { let s = sessionStorage.getItem("ceo_pass") || localStorage.getItem("ceo_senha") || localStorage.getItem("senha_ceo") || localStorage.getItem("ceo_pass") || ""; if (!s) { s = prompt("Digite sua senha do Cofre CEO:") || ""; if (s) { sessionStorage.setItem("ceo_pass", s); localStorage.setItem("ceo_pass", s); } } return s; }
 function setSenhaCEO(s) { sessionStorage.setItem("ceo_pass", s); }
 
 function gerarSugestoesCopiloto(p) {
@@ -42,4 +42,5 @@ function dispararOrdemCEO(payload, btnId, statusId) {
   document.getElementById("btnCopOk").onclick = () => { document.querySelectorAll(".chk-cop:checked").forEach(el => sugs[el.dataset.idx].fn(payload)); box.remove(); executarEnvioFinalCEO(payload, btnId, statusId); };
   document.getElementById("btnCopSkip").onclick = () => { box.remove(); executarEnvioFinalCEO(payload, btnId, statusId); };
 }
+
 
