@@ -201,6 +201,7 @@ Responda OBRIGATORIAMENTE usando exatamente estas etiquetas (sem JSON, apenas te
     est_atual = str(ORDEM_COMPLETA.get("estudio") or "1")
     if ORDEM_COMPLETA.get("voz_ceo"): os.environ["VOZ_CEO"] = str(ORDEM_COMPLETA["voz_ceo"])
     if ORDEM_COMPLETA.get("tipo_legenda"): os.environ["TIPO_LEGENDA"] = str(ORDEM_COMPLETA["tipo_legenda"])
+    if ORDEM_COMPLETA.get("estilo_narracao"): os.environ["ESTILO_NARRACAO"] = str(ORDEM_COMPLETA["estilo_narracao"])
     if est_atual == "1" or ORDEM_COMPLETA.get("tipo_comando") == "RADAR_VIRAL_ESTUDIO2":
         salvar_contexto_estudio1(nicho, escopo, dados.get("tese_conselho", ""), dados.get("radar_tendencias", ""), dados.get("titulo_video", ""))
     if est_atual == "3" and ORDEM_COMPLETA.get("peca_estudio3") == "audiobook_mp3":
