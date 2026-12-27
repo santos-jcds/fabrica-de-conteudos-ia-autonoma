@@ -34,7 +34,7 @@ async function executarEnvioFinalCEO(payload, btnId, statusId) {
         let iniTxt = ""; fetch(ghCheck + "?t=" + Date.now()).then(r => r.ok ? r.text() : "").then(t => iniTxt = t).catch(()=>{});
         const iv = setInterval(async () => {
           seg++; const mm = String(Math.floor(seg/60)).padStart(2,"0"), ss = String(seg%60).padStart(2,"0");
-          st.innerHTML = `<div style="background:#0f172a;border:1px solid #3b82f6;padding:10px;border-radius:8px;margin-top:8px"><b style="color:#60a5fa">⏱ Tempo decorrido: ${mm}:${ss}</b> — <span style="color:#cbd5e1">33 Agentes produzindo na nuvem...</span></div>`;
+          st.innerHTML = `<div style="background:#0f172a;border:2px solid #facc15;padding:10px;border-radius:8px;margin-top:8px"><b style="color:#facc15;font-size:16px">⏱ Tempo decorrido: ${mm}:${ss}</b> — <span style="color:#cbd5e1">33 Agentes produzindo na nuvem...</span></div>`;
           if (seg >= 30 && seg % 8 === 0) {
             try { const r = await fetch(ghCheck + "?t=" + Date.now()); if (r.ok) { const novo = await r.text(); if (novo && novo !== iniTxt) { clearInterval(iv); st.innerHTML = `<div style="background:#064e3b;border:2px solid #10b981;padding:10px;border-radius:8px;margin-top:8px"><b style="color:#34d399;font-size:16px">✅ OK! Material Pronto em ${mm}:${ss}</b> — Carregado na Sala de Revisão Isolada abaixo!</div>`; if (typeof carregarMidiaEstudio === "function") carregarMidiaEstudio(pasta === "est2" ? "vid" : "rel", pasta); } } } catch(e) {}
           }
@@ -83,10 +83,11 @@ window.addEventListener("DOMContentLoaded", () => {
 function carregarMidiaEstudio(t, pasta) {
   const raw = "https://" + "raw." + "githubusercontent.com" + "/santos-jcds/fabrica-de-conteudos-ia-autonoma/main/relatorios/" + pasta;
   const v = document.getElementById("visorEstudio"), ts = "?t=" + Date.now();
-  if (t === "vid") v.innerHTML = `<video controls autoplay style="width:100%;max-height:480px;border-radius:8px" src="${raw}/VIDEO_MESTRE_REVISAO_CEO.mp4${ts}"></video>`;
+  if (t === "vid") { const raiz = raw.replace("/" + pasta, ""); v.innerHTML = `<video controls autoplay style="width:100%;max-height:480px;border-radius:8px" src="${raw}/VIDEO_MESTRE_REVISAO_CEO.mp4${ts}" onerror="this.onerror=null;this.src='${raiz}/VIDEO_MESTRE_REVISAO_CEO.mp4${ts}'"></video>`; }
   if (t === "aud") v.innerHTML = `<audio controls autoplay style="width:100%" src="${raw}/AUDIOBOOK_COMPLETO_CEO.mp3${ts}"></audio>`;
   if (t === "rel") v.innerHTML = `<iframe style="width:100%;height:520px;border:none;background:#fff;border-radius:8px" src="${raw}/Relatorio_Executivo.html${ts}"></iframe>`;
 }
+
 
 
 
