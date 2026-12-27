@@ -45,29 +45,32 @@ function dispararOrdemCEO(payload, btnId, statusId) {
 
 
 
+
 window.addEventListener("DOMContentLoaded", () => {
-  if (!location.pathname.includes("videos") && !location.pathname.includes("textos")) return;
-  const raw = "https://" + "https://githubusercontent.com";
+  const isE2 = location.pathname.includes("videos"), isE3 = location.pathname.includes("textos");
+  if (!isE2 && !isE3) return;
+  const pasta = isE2 ? "est2" : "est3";
+  const raw = "https://" + "https://githubusercontent.com" + pasta;
   const box = document.createElement("div");
-  box.className = "card";
-  box.style.cssText = "border:2px solid #10b981;margin-top:18px";
-  box.innerHTML = `<h2 style="color:#34d399;margin-top:0">🎬 Sala de Revisão Interna deste Estúdio (Sem Sair da Página)</h2>
-  <p style="font-size:13px;color:#94a3b8">Aguarde ~60–90s após o disparo para o motor concluir na nuvem e clique em <b>Atualizar & Carregar</b>:</p>
+  box.className = "card"; box.style.cssText = "border:2px solid #10b981;margin-top:18px";
+  box.innerHTML = `<h2 style="color:#34d399;margin-top:0">🛡️ Sala de Revisão Isolada — ${isE2 ? "Estúdio 2 (Vídeos & Imagens)" : "Estúdio 3 (Textos & Áudio)"}</h2>
+  <p style="font-size:13px;color:#94a3b8">Espaço 100% independente do Estúdio 1. Confira, ajuste ou baixe os arquivos exclusivos deste estúdio:</p>
   <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">
-    <button onclick="carregarMidiaEstudio('vid')" style="width:auto;background:#2563eb">▶ Assistir Vídeo Pronto (1080p)</button>
-    <button onclick="carregarMidiaEstudio('rel')" style="width:auto;background:#059669">📄 Ver Relatório Executivo</button>
-    <button onclick="carregarMidiaEstudio('aud')" style="width:auto;background:#7c3aed">🎧 Ouvir Audiobook / Áudio</button>
-    <a href="${raw}/VIDEO_MESTRE_REVISAO_CEO.mp4" target="_blank" style="padding:10px 14px;background:#1e40af;color:#fff;border-radius:6px;text-decoration:none;font-weight:700;margin-top:10px">⬇ Baixar Vídeo MP4</a>
-    <a href="${raw}/THUMBNAIL_AB_CEO.png" target="_blank" style="padding:10px 14px;background:#d97706;color:#fff;border-radius:6px;text-decoration:none;font-weight:700;margin-top:10px">🖼 Thumbnail PNG</a>
-    <a href="${raw}/EBOOK_COMERCIAL_CEO.pdf" target="_blank" style="padding:10px 14px;background:#dc2626;color:#fff;border-radius:6px;text-decoration:none;font-weight:700;margin-top:10px">📕 E-book PDF</a>
-    <a href="${raw}/PACOTE_POSTAGEM_CEO.txt" target="_blank" style="padding:10px 14px;background:#0284c7;color:#fff;border-radius:6px;text-decoration:none;font-weight:700;margin-top:10px">📋 Pacote Postagem</a>
+    <button onclick="carregarMidiaEstudio('vid','${pasta}')" style="width:auto;background:#2563eb">▶ Assistir Vídeo (1080p)</button>
+    <button onclick="carregarMidiaEstudio('rel','${pasta}')" style="width:auto;background:#059669">📄 Relatório deste Estúdio</button>
+    <button onclick="carregarMidiaEstudio('aud','${pasta}')" style="width:auto;background:#7c3aed">🎧 Ouvir Áudio / Audiobook</button>
+    <button onclick="window.scrollTo({top:0,behavior:'smooth'})" style="width:auto;background:#d97706">🔄 Ajustar & Regerar</button>
+    <a href="${raw}/VIDEO_MESTRE_REVISAO_CEO.mp4" target="_blank" style="padding:10px 14px;background:#1e40af;color:#fff;border-radius:6px;text-decoration:none;font-weight:700;margin-top:10px">⬇ MP4</a>
+    <a href="${raw}/THUMBNAIL_AB_CEO.png" target="_blank" style="padding:10px 14px;background:#b45309;color:#fff;border-radius:6px;text-decoration:none;font-weight:700;margin-top:10px">🖼 Thumb PNG</a>
+    <a href="${raw}/EBOOK_COMERCIAL_CEO.pdf" target="_blank" style="padding:10px 14px;background:#dc2626;color:#fff;border-radius:6px;text-decoration:none;font-weight:700;margin-top:10px">📕 PDF</a>
+    <a href="${raw}/PACOTE_POSTAGEM_CEO.txt" target="_blank" style="padding:10px 14px;background:#0284c7;color:#fff;border-radius:6px;text-decoration:none;font-weight:700;margin-top:10px">📋 Postagem</a>
   </div><div id="visorEstudio" style="background:#0b0f19;padding:12px;border-radius:8px"></div>`;
   document.body.appendChild(box);
 });
-function carregarMidiaEstudio(t) {
-  const raw = "https://" + "https://githubusercontent.com";
+function carregarMidiaEstudio(t, pasta) {
+  const raw = "https://" + "https://githubusercontent.com" + pasta;
   const v = document.getElementById("visorEstudio"), ts = "?t=" + Date.now();
   if (t === "vid") v.innerHTML = `<video controls autoplay style="width:100%;max-height:480px;border-radius:8px" src="${raw}/VIDEO_MESTRE_REVISAO_CEO.mp4${ts}"></video>`;
   if (t === "aud") v.innerHTML = `<audio controls autoplay style="width:100%" src="${raw}/AUDIOBOOK_COMPLETO_CEO.mp3${ts}"></audio>`;
-  if (t === "rel") v.innerHTML = `<iframe style="width:100%;height:520px;border:none;background:#fff;border-radius:8px" src="${raw}/Relatorio_Executivo_24_Agentes.html${ts}"></iframe>`;
+  if (t === "rel") v.innerHTML = `<iframe style="width:100%;height:520px;border:none;background:#fff;border-radius:8px" src="${raw}/Relatorio_Executivo.html${ts}"></iframe>`;
 }
