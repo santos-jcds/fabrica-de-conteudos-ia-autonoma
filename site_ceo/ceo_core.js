@@ -50,7 +50,7 @@ window.addEventListener("DOMContentLoaded", () => {
   const isE2 = location.pathname.includes("videos"), isE3 = location.pathname.includes("textos");
   if (!isE2 && !isE3) return;
   const pasta = isE2 ? "est2" : "est3";
-  const raw = "https://" + "https://githubusercontent.com" + pasta;
+  const raw = "https://" + "raw." + "githubusercontent.com" + "/santos-jcds/fabrica-de-conteudos-ia-autonoma/main/relatorios/" + pasta;
   const box = document.createElement("div");
   box.className = "card"; box.style.cssText = "border:2px solid #10b981;margin-top:18px";
   box.innerHTML = `<h2 style="color:#34d399;margin-top:0">🛡️ Sala de Revisão Isolada — ${isE2 ? "Estúdio 2 (Vídeos & Imagens)" : "Estúdio 3 (Textos & Áudio)"}</h2>
@@ -68,7 +68,7 @@ window.addEventListener("DOMContentLoaded", () => {
   document.body.appendChild(box);
 });
 function carregarMidiaEstudio(t, pasta) {
-  const raw = "https://" + "https://githubusercontent.com" + pasta;
+  const raw = "https://" + "raw." + "githubusercontent.com" + "/santos-jcds/fabrica-de-conteudos-ia-autonoma/main/relatorios/" + pasta;
   const v = document.getElementById("visorEstudio"), ts = "?t=" + Date.now();
   if (t === "vid") v.innerHTML = `<video controls autoplay style="width:100%;max-height:480px;border-radius:8px" src="${raw}/VIDEO_MESTRE_REVISAO_CEO.mp4${ts}"></video>`;
   if (t === "aud") v.innerHTML = `<audio controls autoplay style="width:100%" src="${raw}/AUDIOBOOK_COMPLETO_CEO.mp3${ts}"></audio>`;
