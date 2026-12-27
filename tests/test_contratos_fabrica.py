@@ -17,3 +17,7 @@ def test_crewai_fail_fast_ativo():
 def test_4_paginas_existem():
     for p in ["index.html", "videos.html", "textos.html", "guia.html", "ceo_core.js", "sw.js"]:
         assert os.path.exists(os.path.join("site_ceo", p))
+
+def test_tamanho_minimo_arquivos_criticos():
+    assert os.path.getsize('fabrica_24_agentes.py') > 10000
+    assert os.path.getsize('orquestrador_crewai.py') > 5000
