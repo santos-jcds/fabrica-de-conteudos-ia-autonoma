@@ -91,3 +91,35 @@ async function carregarMidiaEstudio(t, pref) {
   const h = await r.text();
   v.innerHTML = `<iframe style="width:100%;height:520px;border:none;background:#fff;border-radius:8px" srcdoc="${h.replace(/"/g, '&quot;')}"></iframe>`;
 }
+
+async function verificarAlertasPreventivosCEO() {
+  try {
+    const u1 = "https://githubusercontent.com" + Date.now();
+    const u2 = "https://githubusercontent.com" + Date.now();
+    const [r1, r2] = await Promise.all([fetch(u1).catch(()=>null), fetch(u2).catch(()=>null)]);
+    const t1 = r1 && r1.ok ? (await r1.text()).trim() : "";
+    const t2 = r2 && r2.ok ? (await r2.text()).trim() : "";
+    let box = document.getElementById("painel_alertas_preventivos_ceo");
+    if (!box) {
+      const cron = document.querySelector("[id*='cron'], .cronometro, #status_fabrica") || document.body.firstElementChild;
+      box = document.createElement("div");
+      box.id = "painel_alertas_preventivos_ceo";
+      box.style.cssText = "margin:10px auto;max-width:960px;padding:12px 16px;border-radius:10px;font-family:sans-serif;font-size:13px;line-height:1.5;display:none;";
+      if (cron && cron.parentNode) cron.parentNode.insertBefore(box, cron.nextSibling);
+    }
+    if (t2) {
+      box.style.display = "block";
+      box.style.background = "#3b0d0c";
+      box.style.border = "1px solid #ef4444";
+      box.style.color = "#fecaca";
+      box.innerText = t2;
+    } else if (t1) {
+      box.style.display = "block";
+      box.style.background = "#3b2606";
+      box.style.border = "1px solid #f59e0b";
+      box.style.color = "#fde68a";
+      box.innerText = t1;
+    }
+  } catch (e) {}
+}
+setInterval(verificarAlertasPreventivosCEO, 12000);
