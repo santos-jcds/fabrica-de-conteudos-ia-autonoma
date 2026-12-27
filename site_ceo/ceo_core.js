@@ -75,3 +75,4 @@ function carregarMidiaEstudio(t, pasta) {
   if (t === "rel") v.innerHTML = `<iframe style="width:100%;height:520px;border:none;background:#fff;border-radius:8px" src="${raw}/Relatorio_Executivo.html${ts}"></iframe>`;
 }
 
+
