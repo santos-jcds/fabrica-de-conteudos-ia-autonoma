@@ -1,3 +1,4 @@
+from orquestrador_crewai import executar_orquestracao_crewai, registrar_diagnostico_crewai
 ﻿import os, json, re, time, requests
 from datetime import datetime, timezone, timedelta
 from fabrica_producao_midia import produzir_pacote_revisao_ceo, verificar_lembrete_youtube
