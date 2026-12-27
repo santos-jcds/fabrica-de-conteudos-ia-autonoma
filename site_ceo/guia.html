@@ -83,13 +83,17 @@ function consultarGuiaIA(){const q=pergGuia.value.trim();if(!q){alert("Digite su
       <p style="margin:8px 0 0 0;font-size:12px;color:#94a3b8;">Identifica qualquer falha de c?digo ou arquivo e executa a corre??o autom?tica imediatamente.</p>
     </div>
   </div>
+  <div style="margin-top:12px;background:#1e293b;padding:12px;border-radius:8px;border:1px solid #38bdf8;">
+    <button onclick="rodarAuditoriaEstudio4('geral')" style="width:100%;padding:12px;background:linear-gradient(90deg,#0284c7,#7c3aed);color:#fff;border:none;border-radius:6px;font-weight:bold;font-size:14px;cursor:pointer;">?? 5. Verifica??o Geral / Completa (Pr?-Voo Total dos 4 Est?dios)</button>
+    <p style="margin:8px 0 0 0;font-size:12px;color:#cbd5e1;">Executa todas as 4 auditorias em sequ?ncia ?nica (Hardware/RAM, C?digo/Seguran?a, Conex?es Reais, Contratos Pytest e Auto-Reparo) antes de iniciar produ??es.</p>
+  </div>
   <pre id="saida_auditoria_estudio4" style="margin:14px 0 0 0;padding:12px;background:#020617;color:#a7f3d0;border-radius:8px;font-size:12px;white-space:pre-wrap;max-height:260px;overflow:auto;">Aguardando acionamento de auditoria pelo CEO...</pre>
 </div>
 <script>
 async function rodarAuditoriaEstudio4(tipo) {
   const out = document.getElementById("saida_auditoria_estudio4");
   out.textContent = "? Executando auditoria (" + tipo.toUpperCase() + ")... aguarde...";
-  if (tipo === "conexoes") {
+  if (tipo === "conexoes" || tipo === "geral") {
     const linhas = ["=== AUDITORIA DE CONEXOES REAIS (AO VIVO) ==="];
     const alvos = [
       ["Estudio 1 (Central)", "https://pages.dev"],
@@ -108,8 +112,8 @@ async function rodarAuditoriaEstudio4(tipo) {
         linhas.push("? [ERRO] " + nome + " -> " + e.message);
       }
     }
-    out.textContent = linhas.join("\n");
-    return;
+    if (tipo === "conexoes") { out.textContent = linhas.join("\n"); return; }
+    out.textContent = linhas.join("\n") + "\n\n? Continuando auditoria local (Hardware, Ruff, Bandit, Pytest e Auto-Reparo)...";
   }
   try {
     const rLocal = await fetch("http://127.0.0" + tipo);
@@ -118,6 +122,7 @@ async function rodarAuditoriaEstudio4(tipo) {
   const cmds = {
     estatica: "Set-Location C:\\fabrica-ia; .\\.venv\\Scripts\\python.exe -m ruff check .; .\\.venv\\Scripts\\python.exe -m bandit -q -r .",
     contratos: "Set-Location C:\\fabrica-ia; .\\.venv\\Scripts\\python.exe -m pytest -v; .\\.venv\\Scripts\\python.exe -c \"from telemetria_preventiva import verificar_saude_hardware; print(verificar_saude_hardware('Estudio 4'))\"",
+    geral: "Set-Location C:\\fabrica-ia; .\\.venv\\Scripts\\python.exe auto_reparo_ceo.py",
     reparo: "Set-Location C:\\fabrica-ia; .\\.venv\\Scripts\\python.exe auto_reparo_ceo.py"
   };
   out.textContent = "?? Esta auditoria inspeciona diretamente os arquivos locais do PC (C:\\fabrica-ia) usando o Python/Aider instalado na sua m?quina.\n\nPara rodar em 1 segundo, cole no PowerShell:\n" + cmds[tipo] + "\n\n(Ou ative a ponte local 127.0.0.1:8765 rodando: .\\.venv\\Scripts\\python.exe ponte_auditoria_local.py)";
