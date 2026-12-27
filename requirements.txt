@@ -14,3 +14,8 @@ gradio_client
 pytrends
 crewai
 litellm
+psutil
+tenacity
+ruff
+bandit
+pytest
