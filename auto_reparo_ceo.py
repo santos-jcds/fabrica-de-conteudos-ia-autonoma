@@ -1,4 +1,10 @@
-import os, sys, subprocess, urllib.request, json, base64
+import base64
+import json
+import os
+import subprocess
+import sys
+import urllib.request
+
 PY = sys.executable
 def restaurar_do_github(arq):
     tk = open(r"C:\fabrica-ia\token_gh.txt", "r", encoding="utf-8").read().strip()
@@ -18,4 +24,4 @@ res = subprocess.run([PY, "-m", "pytest", "-v"], capture_output=True, text=True)
 print(res.stdout)
 if res.returncode != 0:
     print("[AUTO-REPARO] Falha detectada no Pytest! Acionando Aider automaticamente...")
-    subprocess.run([PY, "-m", "aider", "--yes", "--message", f"Corrija imediatamente este erro detectado pelo Pytest sem quebrar outros arquivos:\n{res.stdout}\n{res.stderr}"], check=False)
+    subprocess.run([PY, "-m", "aider", "--model", "gemini/gemini-2.5-flash", "--yes", "--no-browser", "--message", f"Corrija imediatamente este erro detectado pelo Pytest sem quebrar outros arquivos:\n{res.stdout}\n{res.stderr}"], check=False)
