@@ -1,0 +1,7 @@
+{
+  "nicho": "RELIGIOSIDADE",
+  "escopo": "ALEMANHA",
+  "tese": "ALERTA DE FALHA NA API DE IA (FALHA_API (Gem-gemini-2.5-flash-preview-tts:400 | GemExc:ReadTimeout | Groq-allam-2-7b:FormatoIncompleto)) ao processar 'RELIGIOSIDADE' (ALEMANHA).",
+  "radar": "A resposta da IA nao atingiu o padrao minimo de profundidade exigido pela Celula G.",
+  "titulo": "Falha de Geracao - RELIGIOSIDADE"
+}
