@@ -12,3 +12,5 @@ pillow
 reportlab
 gradio_client
 pytrends
+crewai
+litellm
