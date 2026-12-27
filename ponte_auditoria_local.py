@@ -5,7 +5,11 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self):
         q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
         t = (q.get("tipo") or ["contratos"])[0]
-        if t == "estatica":
+        if t == "geral":
+            r1 = subprocess.run([PY, "-m", "ruff", "check", "."], capture_output=True, text=True)
+            r2 = subprocess.run([PY, "auto_reparo_ceo.py"], capture_output=True, text=True)
+            txt = f"=== VERIFICACAO GERAL COMPLETA ===\n{r1.stdout or 'Ruff OK!'}\n{r2.stdout}\n{r2.stderr}"
+        elif t == "estatica":
             r1 = subprocess.run([PY, "-m", "ruff", "check", "."], capture_output=True, text=True)
             r2 = subprocess.run([PY, "-m", "bandit", "-q", "-r", "orquestrador_crewai.py", "fabrica_24_agentes.py", "telemetria_preventiva.py", "motores_especializados.py"], capture_output=True, text=True)
             txt = f"=== RUFF ===\n{r1.stdout or 'Zero erros Ruff!'}\n=== BANDIT ===\n{r2.stdout or 'Zero falhas criticas Bandit!'}"
