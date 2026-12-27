@@ -241,16 +241,15 @@ Responda OBRIGATORIAMENTE usando exatamente estas etiquetas (sem JSON, apenas te
     <div class="card"><h2>Célula C — Transcriação Cultural (PT / ES / EN)</h2><p>{dados['transcriacao_en_es']}</p></div>
     <div class="card"><h2>Células H1 / H2 / I — Algoritmos, CTR & Monetização</h2><p>{dados['algoritmos_ctr_monetizacao']}</p></div>
     </body></html>"""
-    sub_est = f"relatorios/est{est_atual}"
-    os.makedirs(sub_est, exist_ok=True)
-    with open(f"{sub_est}/Relatorio_Executivo.html", "w", encoding="utf-8") as f:
+    pref = f"EST{est_atual}_"
+    with open(f"relatorios/{pref}Relatorio_Executivo.html", "w", encoding="utf-8") as f:
         f.write(html_rel)
     if est_atual == "1":
         with open("relatorios/Relatorio_Executivo_24_Agentes.html", "w", encoding="utf-8") as f:
             f.write(html_rel)
     import shutil as _sh
     for fn in ["VIDEO_MESTRE_REVISAO_CEO.mp4","THUMBNAIL_AB_CEO.png","EBOOK_COMERCIAL_CEO.pdf","PIN_PINTEREST_1000x1500.png","AUDIOBOOK_COMPLETO_CEO.mp3","AUDIOGRAMA_REELS_CEO.mp4","PACOTE_POSTAGEM_CEO.txt"]:
-        if os.path.exists(f"relatorios/{fn}"): _sh.copy2(f"relatorios/{fn}", f"{sub_est}/{fn}")
+        if os.path.exists(f"relatorios/{fn}"): _sh.copy2(f"relatorios/{fn}", f"relatorios/{pref}{fn}")
     marcar_celula(11, "Concluido (100% Auditado)", "G_H_I_Final")
     print("RELATORIO EXECUTIVO RICO GERADO:", nicho, "|", escopo, "| IA_OK:", ia_ok)
 
