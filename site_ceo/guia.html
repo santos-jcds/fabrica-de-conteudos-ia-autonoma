@@ -38,9 +38,10 @@ table{width:100%;border-collapse:collapse;margin-top:10px}th,td{border:1px solid
 <p><b>Estúdio 1 (Central — index.html):</b> Pesquisa de mercado (país ou global), console de ordens diretas e Sala de Revisão Interna. Salva contexto automático para os Estúdios 2 e 3.<br>
 <b>Estúdio 2 (Vídeos & Imagens — videos.html):</b> Radar de Vídeos Virais + Raio-X de canal/vídeo em PT-BR; controles desvinculados (lote aberto, proporção separada da duração, 12 estilos visuais, 54 vozes por idade, 70 trilhas CC0, legendas dinâmicas, avatar falante e recorte de fundo).<br>
 <b>Estúdio 3 (Textos & Áudio — textos.html):</b> Artigos SEO/GEO por tempo de leitura, E-books (.pdf/.docx/.md), Pins/Infográficos PNG e Audiobook MP3 ilimitado.</p></div></div>
-<script src="ceo_core.js"></script>
+<script src="ceo_core.js?v=20261226231140"></script>
 <script>
 function filtrarManual(){const q=filtroGuia.value.toLowerCase();document.querySelectorAll(".manual-item").forEach(el=>{el.style.display=el.innerText.toLowerCase().includes(q)?"block":"none";});}
 function consultarGuiaIA(){const q=pergGuia.value.trim();if(!q){alert("Digite sua dúvida operacional.");return;}dispararOrdemCEO({estudio:"4",tipo_comando:"CONSULTA_GUIA_IA",comando:"CONSULTOR GUIA IA (4 NIVEIS: 1-Passo a passo direto nos Estudios 1/2/3; 2-Adaptacao interna; 3-Sugestao gratuita/open-source acoplavel; 4-Governanca CEO): "+q},"btnGuia","respGuia");}
 </script></body></html>
+
 
