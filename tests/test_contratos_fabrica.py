@@ -1,0 +1,19 @@
+import os, py_compile, glob
+
+def test_compilacao_todos_scripts():
+    for f in glob.glob("*.py"):
+        py_compile.compile(f, doraise=True)
+
+def test_isolamento_estudios_sem_heranca():
+    fa = open("fabrica_24_agentes.py", encoding="utf-8").read()
+    assert "ctx = carregar_contexto_estudio1()" not in fa
+    assert "europe city" not in fa
+
+def test_crewai_fail_fast_ativo():
+    oc = open("orquestrador_crewai.py", encoding="utf-8").read()
+    assert "REPROVADO_AUDITORIA:" in oc
+    assert "DIAGNOSTICO_ERRO_CREWAI.txt" in oc
+
+def test_4_paginas_existem():
+    for p in ["index.html", "videos.html", "textos.html", "guia.html", "ceo_core.js", "sw.js"]:
+        assert os.path.exists(os.path.join("site_ceo", p))
