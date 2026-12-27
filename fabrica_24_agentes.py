@@ -43,6 +43,9 @@ def ler_ordem_ceo():
     global ORDEM_COMPLETA
     ORDEM_COMPLETA = dict(ordem)
     est = str(ordem.get("estudio") or "1")
+    if est == "1" and ("ESTUDIO 2" in pauta.upper() or "RADAR VIRAL" in pauta.upper() or "VIDEO" in tipo.upper()): est = "2"
+    if est == "1" and ("ESTUDIO 3" in pauta.upper() or "AUDIOBOOK" in pauta.upper() or "EBOOK" in pauta.upper()): est = "3"
+    ORDEM_COMPLETA["estudio"] = est
     ctx = carregar_contexto_estudio1()
     if not nicho and est in ("2", "3") and ctx.get("nicho"): nicho = ctx["nicho"]
     if not mercados and est in ("2", "3") and ctx.get("escopo"): mercados = ctx["escopo"]
