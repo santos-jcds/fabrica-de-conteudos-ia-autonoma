@@ -1,4 +1,7 @@
-import os, py_compile, glob
+import glob
+import os
+import py_compile
+
 
 def test_compilacao_todos_scripts():
     for f in glob.glob("*.py"):
@@ -21,3 +24,7 @@ def test_4_paginas_existem():
 def test_tamanho_minimo_arquivos_criticos():
     assert os.path.getsize('fabrica_24_agentes.py') > 10000
     assert os.path.getsize('orquestrador_crewai.py') > 5000
+
+def test_modulos_blindagem_ativos():
+    for m in ['telemetria_preventiva.py', 'motores_especializados.py', 'auto_reparo_ceo.py', 'mcp_config.json']:
+        assert os.path.exists(m)
