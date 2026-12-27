@@ -28,3 +28,7 @@ def test_tamanho_minimo_arquivos_criticos():
 def test_modulos_blindagem_ativos():
     for m in ['telemetria_preventiva.py', 'motores_especializados.py', 'auto_reparo_ceo.py', 'mcp_config.json']:
         assert os.path.exists(m)
+
+def test_modulos_producao_integros():
+    for m in ['estudio2_avancado.py','estudio3_avancado.py','fabrica_producao_midia.py','roteador_estudios.py']:
+        assert os.path.getsize(m) > 200
