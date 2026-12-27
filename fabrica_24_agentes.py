@@ -79,7 +79,7 @@ def chamar_ia_validada(prompt):
         }
         if len(res["radar_tendencias"]) > 100 and all(len(c) > 40 for c in res["capitulos"]):
             if len(res["termos_visuais"]) < 4:
-                res["termos_visuais"] = ["emotional portrait reflection", "sad woman looking window", "solitude sunset walk", "heartbreak healing light"]
+                res["termos_visuais"] = [w for w in re.findall(r"[a-zA-ZÀ-ÿ]{5,}", prompt.split("DETALHES")[0]) if w.lower() not in {"sobre","com","para","como","mais","muito","entre","quando","porque","entao","você","voce","pode","ser","uma","uns","umas","pelo","pela","pelos","pelas","esse","essa","isso","este","esta","isto","aquele","aquela","aquilo","mundo","video","roteiro","capitulo","titulo"}][:4] or ["abstract light motion", "cinematic nature landscape", "modern minimal background", "dynamic visual scene"]
             return res
         return None
 
