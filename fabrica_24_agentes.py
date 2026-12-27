@@ -42,9 +42,10 @@ def ler_ordem_ceo():
     deps = ordem.get("departamentos") or []
     global ORDEM_COMPLETA
     ORDEM_COMPLETA = dict(ordem)
-    est = str(ordem.get("estudio") or "1")
-    if est == "1" and any(k in (pauta + " " + tipo).upper() for k in ["ESTUDIO 2","RADAR VIRAL","VIDEO","REELS","SHORTS","9:16","INSTAGRAM"]): est = "2"
-    if est == "1" and ("ESTUDIO 3" in pauta.upper() or "AUDIOBOOK" in pauta.upper() or "EBOOK" in pauta.upper()): est = "3"
+    tudo_in = f"{pauta} {tipo} {ordem.get('estudio','')}"
+    m_orig = re.search(r'\[ORIGEM:est([1-4])\]', tudo_in, re.I)
+    est = m_orig.group(1) if m_orig else ("2" if "ESTUDIO 2" in tudo_in.upper() else "3" if "ESTUDIO 3" in tudo_in.upper() else str(ordem.get("estudio") or "1"))
+    pauta = re.sub(r'\[ORIGEM:est[1-4]\]\s*', '', pauta, flags=re.I).strip()
     ORDEM_COMPLETA["estudio"] = est
     ctx = carregar_contexto_estudio1()
     if not nicho and est in ("2", "3") and ctx.get("nicho"): nicho = ctx["nicho"]
