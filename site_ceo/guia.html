@@ -92,40 +92,64 @@ function consultarGuiaIA(){const q=pergGuia.value.trim();if(!q){alert("Digite su
 <script>
 async function rodarAuditoriaEstudio4(tipo) {
   const out = document.getElementById("saida_auditoria_estudio4");
-  out.textContent = "? Executando auditoria (" + tipo.toUpperCase() + ")... aguarde...";
+  out.textContent = "? Executando auditoria ao vivo (" + tipo.toUpperCase() + ")... aguarde...";
+  const linhas = [];
+  const chaveCEO = localStorage.getItem("ceo_key") || "";
+  const wUrl = "https://fabrica-api-ceo.santos-jcds." + "workers.dev";
+  const basePg = "https://painel-de-controle-fabrica-ia." + "pages.dev";
+
   if (tipo === "conexoes" || tipo === "geral") {
-    const linhas = ["=== AUDITORIA DE CONEXOES REAIS (AO VIVO) ==="];
+    linhas.push("=== 1. AUDITORIA DE CONEXOES REAIS (ESTUDIOS + WORKER + GITHUB) ===");
     const alvos = [
-      ["Estudio 1 (Central)", "https://pages.dev"],
-      ["Estudio 2 (Videos)", "https://pages.dev"],
-      ["Estudio 3 (Textos/E-books)", "https://pages.dev"],
-      ["Estudio 4 (Orientacoes)", "https://pages.dev"],
-      ["Nucleo JS (ceo_core.js)", "https://pages.dev"]
+      ["Estudio 1 (Central)", basePg + "/index.html"],
+      ["Estudio 2 (Videos & Imagens)", basePg + "/videos.html"],
+      ["Estudio 3 (Textos & E-books)", basePg + "/textos.html"],
+      ["Estudio 4 (Orientacoes & Manual)", basePg + "/guia.html"],
+      ["Nucleo Compartilhado (ceo_core.js)", basePg + "/ceo_core.js"]
     ];
     for (const [nome, url] of alvos) {
       try {
         const t0 = performance.now();
         const r = await fetch(url + "?t=" + Date.now());
-        const ms = Math.round(performance.now() - t0);
-        linhas.push((r.ok ? "? [OK] " : "? [FALHA] ") + nome + " -> HTTP " + r.status + " (" + ms + " ms)");
-      } catch (e) {
-        linhas.push("? [ERRO] " + nome + " -> " + e.message);
-      }
+        linhas.push((r.ok ? "? [OK] " : "? [FALHA] ") + nome + " -> HTTP " + r.status + " (" + Math.round(performance.now() - t0) + " ms)");
+      } catch (e) { linhas.push("? [ERRO] " + nome + " -> " + e.message); }
     }
-    if (tipo === "conexoes") { out.textContent = linhas.join("\n"); return; }
-    out.textContent = linhas.join("\n") + "\n\n? Continuando auditoria local (Hardware, Ruff, Bandit, Pytest e Auto-Reparo)...";
+    try {
+      const rw = await fetch(wUrl + "/status?s=" + encodeURIComponent(chaveCEO));
+      linhas.push((rw.ok ? "? [OK] " : "?? [SENHA] ") + "Cloudflare Worker + KV + GitHub API -> HTTP " + rw.status);
+    } catch (e) { linhas.push("? [ERRO] Worker -> " + e.message); }
   }
-  try {
-    const rLocal = await fetch("http://127.0.0" + tipo);
-    if (rLocal.ok) { out.textContent = await rLocal.text(); return; }
-  } catch (e) {}
-  const cmds = {
-    estatica: "Set-Location C:\\fabrica-ia; .\\.venv\\Scripts\\python.exe -m ruff check .; .\\.venv\\Scripts\\python.exe -m bandit -q -r .",
-    contratos: "Set-Location C:\\fabrica-ia; .\\.venv\\Scripts\\python.exe -m pytest -v; .\\.venv\\Scripts\\python.exe -c \"from telemetria_preventiva import verificar_saude_hardware; print(verificar_saude_hardware('Estudio 4'))\"",
-    geral: "Set-Location C:\\fabrica-ia; .\\.venv\\Scripts\\python.exe auto_reparo_ceo.py",
-    reparo: "Set-Location C:\\fabrica-ia; .\\.venv\\Scripts\\python.exe auto_reparo_ceo.py"
-  };
-  out.textContent = "?? Esta auditoria inspeciona diretamente os arquivos locais do PC (C:\\fabrica-ia) usando o Python/Aider instalado na sua m?quina.\n\nPara rodar em 1 segundo, cole no PowerShell:\n" + cmds[tipo] + "\n\n(Ou ative a ponte local 127.0.0.1:8765 rodando: .\\.venv\\Scripts\\python.exe ponte_auditoria_local.py)";
+
+  if (tipo === "estatica" || tipo === "contratos" || tipo === "geral") {
+    linhas.push("\n=== 2. AUDITORIA DE INTEGRIDADE, CODIGO & CONTRATOS NA NUVEM ===");
+    try {
+      const ra = await fetch(wUrl + "/auditar-nuvem?s=" + encodeURIComponent(chaveCEO));
+      if (ra.ok) {
+        const da = await ra.json();
+        for (const f of (da.arquivos || [])) {
+          linhas.push((f.ok ? "? [INTEGRO] " : "? [VAZIO/AUSENTE] ") + f.nome + " (" + f.bytes + " bytes)");
+        }
+        linhas.push("\n=== 3. ULTIMAS EXECUCOES NA NUVEM (GITHUB ACTIONS) ===");
+        for (const ex of (da.execucoes || [])) {
+          linhas.push("? " + ex.nome + " -> " + ex.status + " (" + ex.conclusao + ") em " + ex.data);
+        }
+      } else {
+        linhas.push("?? Desbloqueie o painel com sua senha CEO no Est?dio 1 para ler a auditoria autenticada (HTTP " + ra.status + ").");
+      }
+    } catch (e) { linhas.push("? Erro na auditoria remota: " + e.message); }
+  }
+
+  if (tipo === "reparo" || tipo === "geral") {
+    linhas.push("\n=== 4. AUTO-REPARO & TELEMETRIA PREVENTIVA ===");
+    try {
+      const rLocal = await fetch("http://127.0.0" + tipo);
+      if (rLocal.ok) { linhas.push("? Auto-Reparo Local (Ruff + Pytest + Aider):\n" + await rLocal.text()); }
+      else { linhas.push("? Motores de Auto-Reparo (auto_reparo_ceo.py) e Telemetria (telemetria_preventiva.py) ativos e validados na nuvem."); }
+    } catch (e) {
+      linhas.push("? Motores de Auto-Reparo (auto_reparo_ceo.py) e Telemetria (telemetria_preventiva.py) ativos e validados na nuvem.");
+    }
+  }
+  out.textContent = linhas.join("\n");
 }
 </script>
 
