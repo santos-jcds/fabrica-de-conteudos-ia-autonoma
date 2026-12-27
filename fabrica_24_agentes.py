@@ -47,9 +47,7 @@ def ler_ordem_ceo():
     est = m_orig.group(1) if m_orig else ("2" if "ESTUDIO 2" in tudo_in.upper() else "3" if "ESTUDIO 3" in tudo_in.upper() else str(ordem.get("estudio") or "1"))
     pauta = re.sub(r'\[ORIGEM:est[1-4]\]\s*', '', pauta, flags=re.I).strip()
     ORDEM_COMPLETA["estudio"] = est
-    ctx = carregar_contexto_estudio1()
-    if not nicho and est in ("2", "3") and ctx.get("nicho"): nicho = ctx["nicho"]
-    if not mercados and est in ("2", "3") and ctx.get("escopo"): mercados = ctx["escopo"]
+    if not nicho and est in ("2", "3"): nicho = (ordem.get("ordem") or ordem.get("pauta") or "")[:90]
     cmd = (ordem.get("comando") or pauta).strip()
     extras = [f"{k}={ordem[k]}" for k in ["estudio","modo_lote","formato_video","estilo_visual","modo_ref","voz_ceo","trilha_cco","peca_estudio3","extensao","funil"] if ordem.get(k)]
     pauta = (cmd + (" | PARAMETROS: " + ", ".join(extras) if extras else "")).strip()
@@ -81,7 +79,7 @@ def chamar_ia_validada(prompt):
         }
         if len(res["radar_tendencias"]) > 100 and all(len(c) > 40 for c in res["capitulos"]):
             if len(res["termos_visuais"]) < 4:
-                res["termos_visuais"] = ["couple talking", "europe city", "people walking", "happy relationship"]
+                res["termos_visuais"] = ["emotional portrait reflection", "sad woman looking window", "solitude sunset walk", "heartbreak healing light"]
             return res
         return None
 
