@@ -1,5 +1,5 @@
 ﻿const API_CEO = "https://fabrica-api-ceo.santos-jcds.workers.dev";
-function getSenhaCEO() { let s = sessionStorage.getItem("ceo_pass") || localStorage.getItem("ceo_senha") || localStorage.getItem("senha_ceo") || localStorage.getItem("ceo_pass") || ""; if (!s) { s = prompt("Digite sua senha do Cofre CEO:") || ""; if (s) { sessionStorage.setItem("ceo_pass", s); localStorage.setItem("ceo_pass", s); } } return s; }
+function getSenhaCEO() { let s = localStorage.getItem("ceo_key") || sessionStorage.getItem("ceo_key") || ""; if (!s) { s = prompt("Digite sua senha do Cofre CEO:") || ""; if (s) { localStorage.setItem("ceo_key", s); sessionStorage.setItem("ceo_key", s); } } return s; }
 function setSenhaCEO(s) { sessionStorage.setItem("ceo_pass", s); }
 
 function gerarSugestoesCopiloto(p) {
@@ -25,9 +25,9 @@ async function executarEnvioFinalCEO(payload, btnId, statusId) {
   if (btn) btn.disabled = true;
   if (st) st.textContent = "Transmitindo ordem ao Cofre CEO e acionando Célula G...";
   try {
-    const r = await fetch(API_CEO, { method: "POST", headers: { "Content-Type": "application/json", "X-CEO-Senha": senha }, body: JSON.stringify(payload) });
+    const r = await fetch(API_CEO + "/disparar", { method: "POST", headers: { "Content-Type": "application/json", "X-Senha-CEO": senha }, body: JSON.stringify(payload) });
     const j = await r.json();
-    if (st) st.textContent = j.ok ? "Ordem aceita e retida para Revisão CEO." : ("Erro: " + (j.msg || r.status));
+    if (st) st.textContent = j.ok ? "✅ Ordem aceita e disparada aos 33 Agentes! Acompanhe na Sala de Revisão da Página 1." : ("Erro: " + (j.msg || r.status));
   } catch (e) { if (st) st.textContent = "Falha de rede: " + e.message; } finally { if (btn) btn.disabled = false; }
 }
 function dispararOrdemCEO(payload, btnId, statusId) {
@@ -42,5 +42,6 @@ function dispararOrdemCEO(payload, btnId, statusId) {
   document.getElementById("btnCopOk").onclick = () => { document.querySelectorAll(".chk-cop:checked").forEach(el => sugs[el.dataset.idx].fn(payload)); box.remove(); executarEnvioFinalCEO(payload, btnId, statusId); };
   document.getElementById("btnCopSkip").onclick = () => { box.remove(); executarEnvioFinalCEO(payload, btnId, statusId); };
 }
+
 
 
