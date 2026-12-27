@@ -19,3 +19,6 @@ tenacity
 ruff
 bandit
 pytest
+faster-whisper
+rembg
+onnxruntime
