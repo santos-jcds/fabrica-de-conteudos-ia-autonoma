@@ -6,3 +6,9 @@ edge-tts
 pandas
 openpyxl
 requests
+yt-dlp
+trafilatura
+pillow
+reportlab
+gradio_client
+pytrends
