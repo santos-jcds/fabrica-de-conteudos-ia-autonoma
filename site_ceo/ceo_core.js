@@ -1,4 +1,4 @@
-﻿const API_CEO = "https://fabrica-api-ceo.santos-jcds.workers.dev";
+const API_CEO = "https://fabrica-api-ceo.santos-jcds.workers.dev";
 function getSenhaCEO() { let s = localStorage.getItem("ceo_key") || sessionStorage.getItem("ceo_key") || ""; if (!s) { s = prompt("Digite sua senha do Cofre CEO:") || ""; if (s) { localStorage.setItem("ceo_key", s); sessionStorage.setItem("ceo_key", s); } } return s; }
 function setSenhaCEO(s) { sessionStorage.setItem("ceo_pass", s); }
 
@@ -84,10 +84,10 @@ function baixarArqEstudio(arqPref, arqFallback) { window.open(urlWorkerCEO(arqPr
 async function carregarMidiaEstudio(t, pref) {
   const v = document.getElementById("visorEstudio");
   v.innerHTML = "<p style='color:#facc15'>Carregando diretamente do Cofre CEO...</p>";
-  if (t === "vid") { v.innerHTML = `<video controls autoplay style="width:100%;max-height:480px;border-radius:8px" src="${urlWorkerCEO(pref + 'VIDEO_MESTRE_REVISAO_CEO.mp4')}" onerror="this.onerror=null;this.src='${urlWorkerCEO('VIDEO_MESTRE_REVISAO_CEO.mp4')}'"></video>`; return; }
-  if (t === "aud") { v.innerHTML = `<audio controls autoplay style="width:100%" src="${urlWorkerCEO(pref + 'AUDIOBOOK_COMPLETO_CEO.mp3')}" onerror="this.onerror=null;this.src='${urlWorkerCEO('AUDIOBOOK_COMPLETO_CEO.mp3')}'"></audio>`; return; }
+  if (t === "vid") { v.innerHTML = `<video controls autoplay style="width:100%;max-height:480px;border-radius:8px" src="${urlWorkerCEO(pref + 'VIDEO_MESTRE_REVISAO_CEO.mp4')}"></video>`; return; }
+  if (t === "aud") { v.innerHTML = `<audio controls autoplay style="width:100%" src="${urlWorkerCEO(pref + 'AUDIOBOOK_COMPLETO_CEO.mp3')}"></audio>`; return; }
   let r = await fetch(urlWorkerCEO(pref + "Relatorio_Executivo.html"));
-  if (!r.ok) r = await fetch(urlWorkerCEO("Relatorio_Executivo_24_Agentes.html"));
+  if (!r.ok) { v.innerHTML = "<p style='color:#ef4444'>Relatorio nao encontrado. Aguarde a producao.</p>"; return; }
   const h = await r.text();
   v.innerHTML = `<iframe style="width:100%;height:520px;border:none;background:#fff;border-radius:8px" srcdoc="${h.replace(/"/g, '&quot;')}"></iframe>`;
 }
