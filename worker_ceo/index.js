@@ -75,7 +75,7 @@
       await env.COFRE_CEO.put("PROG_VIVO", JSON.stringify({ etapa: 0, nome: "Iniciando N0 Conselho...", tempos: {} }));
       await new Promise(r => setTimeout(r, 3500));
       const r = await fetch("https://" + apiHost + "/repos/" + repo + "/actions/workflows/452691090/dispatches", {
-        method: "POST", headers: ghHeaders, body: JSON.stringify({ ref: "main" })
+        method: "POST", headers: ghHeaders, body: JSON.stringify({ ref: "main", inputs: { estudio: String(ordemObj.estudio || "1") } })
       });
       return new Response(JSON.stringify({ ok: r.status === 204, status: r.status }), { headers: { ...cors, "Content-Type": "application/json" } });
     }
