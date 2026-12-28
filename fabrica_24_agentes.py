@@ -1,13 +1,16 @@
-from telemetria_preventiva import verificar_saude_hardware
-from orquestrador_crewai import executar_orquestracao_crewai, registrar_diagnostico_crewai
 
-import os, json, re, time, requests
+import json
+import os
+import re
+import time
+from datetime import datetime, timedelta, timezone
 
-from datetime import datetime, timezone, timedelta
+import requests
 
-from fabrica_producao_midia import produzir_pacote_revisao_ceo, verificar_lembrete_youtube
-
-
+from fabrica_producao_midia import (
+    produzir_pacote_revisao_ceo,
+    verificar_lembrete_youtube,
+)
 
 _T_ETAPA = time.time()
 
@@ -37,13 +40,22 @@ def marcar_celula(idx, nome, concluir_anterior=None):
 
 
 
-from roteador_estudios import salvar_contexto_estudio1, carregar_contexto_estudio1, gerar_audiobook_mp3, executar_extras_estudios
+from roteador_estudios import (
+    executar_extras_estudios,
+    gerar_audiobook_mp3,
+    salvar_contexto_estudio1,
+)
 
 ORDEM_COMPLETA = {}
 
-from estudio2_avancado import extrair_inteligencia_url, buscar_tendencias_tempo_real, buscar_perguntas_reais_autocomplete
-
 import re as _re_url
+
+from estudio2_avancado import (
+    buscar_perguntas_reais_autocomplete,
+    buscar_tendencias_tempo_real,
+    extrair_inteligencia_url,
+)
+
 
 def ler_ordem_ceo():
 
@@ -65,7 +77,7 @@ def ler_ordem_ceo():
 
             w_host = "fabrica-api-ceo.santos-jcds.workers.dev"
 
-            r = requests.get(f"https://{w_host}/ordem-ativa", timeout=15)
+            est_env = os.getenv("ESTUDIO_ALVO", ""); r = requests.get(f"https://{w_host}/ordem-ativa" + (f"?est={est_env}" if est_env else ""), timeout=15)
 
             if r.status_code == 200:
 
@@ -91,11 +103,11 @@ def ler_ordem_ceo():
 
     tudo_in = f"{pauta} {tipo} {ordem.get('estudio','')}"
 
-    m_orig = re.search(r'\[ORIGEM:est([1-4])\]', tudo_in, re.I)
+    m_orig = re.search(r'\[ORIGEM:est([1-4])\]', tudo_in, _re_url.IGNORECASE)
 
     est = m_orig.group(1) if m_orig else ("2" if "ESTUDIO 2" in tudo_in.upper() else "3" if "ESTUDIO 3" in tudo_in.upper() else str(ordem.get("estudio") or "1"))
 
-    pauta = re.sub(r'\[ORIGEM:est[1-4]\]\s*', '', pauta, flags=re.I).strip()
+    pauta = re.sub(r'\[ORIGEM:est[1-4]\]\s*', '', pauta, flags=_re_url.IGNORECASE).strip()
 
     ORDEM_COMPLETA["estudio"] = est
 
