@@ -123,3 +123,33 @@ async function verificarAlertasPreventivosCEO() {
   } catch (e) {}
 }
 setInterval(verificarAlertasPreventivosCEO, 12000);
+
+
+let _ultimoRunConcluido = "";
+setInterval(async () => {
+  try {
+    const k = localStorage.getItem("ceo_key") || "";
+    if (!k) return;
+    const wUrl = "https://fabrica-api-ceo.santos-jcds." + "workers.dev";
+    const r = await fetch(wUrl + "/status?s=" + encodeURIComponent(k));
+    if (!r.ok) return;
+    const st = await r.json();
+    if (st.status === "completed") {
+      if (window._cronInterval) { clearInterval(window._cronInterval); window._cronInterval = null; }
+      if (window.timerInterval) { clearInterval(window.timerInterval); window.timerInterval = null; }
+      document.querySelectorAll("[id*='cron'], .cronometro").forEach(el => {
+        if (el.textContent && el.textContent.includes(":")) {
+          el.style.color = st.conclusion === "success" ? "#10b981" : "#ef4444";
+        }
+      });
+      if (st.updated_at && st.updated_at !== _ultimoRunConcluido) {
+        _ultimoRunConcluido = st.updated_at;
+        const isE2 = location.pathname.includes("videos");
+        const isE3 = location.pathname.includes("textos");
+        if (typeof carregarMidiaEstudio === "function" && (isE2 || isE3)) {
+          carregarMidiaEstudio(isE2 ? "vid" : "rel", isE2 ? "EST2_" : "EST3_");
+        }
+      }
+    }
+  } catch (e) {}
+}, 8000);
