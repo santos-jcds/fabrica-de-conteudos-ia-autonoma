@@ -120,10 +120,34 @@ def limpar_texto_narracao(t):
 
 
 def resolver_voz_e_idade(voz_selecionada):
-    if "|" in (voz_selecionada or ""):
-        partes = voz_selecionada.split("|")
-        return partes[0].strip(), partes[1].strip(), partes[2].strip()
-    return (voz_selecionada or "pt-BR-AntonioNeural"), "-6Hz", "-5%"
+    v = (voz_selecionada or "").strip()
+    if "|" in v:
+        partes = v.split("|")
+        if len(partes) >= 3:
+            return partes[0].strip(), partes[1].strip(), partes[2].strip()
+    if v.endswith("Neural"):
+        return v, "-4Hz", "-4%"
+    partes = v.split("-")
+    if len(partes) >= 4:
+        idioma = partes[0] + "-" + partes[1]
+        genero = partes[2].lower()
+        idade = partes[3].lower()
+        vozes = {
+            "pt-BR": {"homem": "pt-BR-AntonioNeural", "mulher": "pt-BR-FranciscaNeural"},
+            "pt-PT": {"homem": "pt-PT-DuarteNeural", "mulher": "pt-PT-RaquelNeural"},
+            "en-US": {"homem": "en-US-GuyNeural", "mulher": "en-US-AriaNeural"},
+            "en-GB": {"homem": "en-GB-RyanNeural", "mulher": "en-GB-SoniaNeural"},
+            "es-MX": {"homem": "es-MX-JorgeNeural", "mulher": "es-MX-DaliaNeural"},
+            "es-ES": {"homem": "es-ES-AlvaroNeural", "mulher": "es-ES-ElviraNeural"},
+            "fr-FR": {"homem": "fr-FR-HenriNeural", "mulher": "fr-FR-DeniseNeural"},
+            "de-DE": {"homem": "de-DE-ConradNeural", "mulher": "de-DE-KatjaNeural"},
+            "it-IT": {"homem": "it-IT-DiegoNeural", "mulher": "it-IT-ElsaNeural"},
+        }
+        voz = vozes.get(idioma, {}).get(genero, "pt-BR-AntonioNeural")
+        ajustes = {"jovem": ("+10Hz", "+8%"), "adulto": ("-4Hz", "+0%"), "maduro": ("-14Hz", "-10%")}
+        pitch, rate = ajustes.get(idade, ("-4Hz", "+0%"))
+        return voz, pitch, rate
+    return "pt-BR-AntonioNeural", "-4Hz", "-4%"
 
 async def sintetizar_com_legenda(texto, saida_mp3, saida_srt, voz="pt-BR-AntonioNeural", pitch="-6Hz", rate="-5%"):
     texto = limpar_texto_narracao(texto)
