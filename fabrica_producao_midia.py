@@ -1,4 +1,4 @@
-﻿import os, json, time, subprocess, asyncio, requests, shutil, base64
+import os, json, time, subprocess, asyncio, requests, shutil, base64
 from datetime import datetime, timezone, timedelta
 import edge_tts
 
@@ -139,6 +139,7 @@ async def sintetizar_com_legenda(texto, saida_mp3, saida_srt, voz="pt-BR-Antonio
         f_srt.write(sub.get_srt())
 
 def montar_video_dinamico(lista_mp3, lista_midia, saida_final, texto_completo=""):
+    print('[DIAG-MVD] START midias=' + str(len(lista_midia)) + ' texto_len=' + str(len(texto_completo)))
     os.makedirs("producao_pronta/capitulos", exist_ok=True)
     ff = obter_ffmpeg()
     audio_full = "producao_pronta/capitulos/narracao_completa.mp3"
@@ -146,6 +147,7 @@ def montar_video_dinamico(lista_mp3, lista_midia, saida_final, texto_completo=""
     try:
         v_id, v_pitch, v_rate = resolver_voz_e_idade(os.environ.get("VOZ_CEO", "pt-BR-AntonioNeural|-6Hz|-5%"))
         asyncio.run(sintetizar_com_legenda(texto_completo or "Conteudo produzido pela Fabrica Autonoma.", audio_full, srt_full, voz=v_id, pitch=v_pitch, rate=v_rate))
+        print('[DIAG-AUD] audio_size=' + str(os.path.getsize(audio_full) if os.path.exists(audio_full) else 0))
     except Exception:
         return False
     if not os.path.exists(audio_full) or os.path.getsize(audio_full) < 2000:
@@ -204,9 +206,11 @@ def gerar_cortes_derivados(video_mestre):
     return cortes
 
 def produzir_pacote_revisao_ceo(nicho, capitulos_texto, termos_visuais, artigo_html):
+    print('[DIAG-PPRC] START')
     os.makedirs("producao_pronta/audios", exist_ok=True)
     termos = termos_visuais if isinstance(termos_visuais, list) else [termos_visuais, "human emotion", "psychology", "people"]
     midias = buscar_midia_6_fontes(termos, qtd_total=20)
+    print('[DIAG-MID] midias=' + str(len(midias)))
     texto_unificado = "\n\n".join(capitulos_texto)
     video_final = "producao_pronta/VIDEO_MESTRE_REVISAO_CEO.mp4"
     ok_vid = montar_video_dinamico(list(), midias, video_final, texto_completo=texto_unificado)

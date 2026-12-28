@@ -430,6 +430,7 @@ Responda OBRIGATORIAMENTE usando exatamente estas etiquetas (sem JSON, apenas te
     executar_extras_estudios(ORDEM_COMPLETA, nicho, chr(10).join(caps_list))
 
     pacote = produzir_pacote_revisao_ceo(nicho, caps_list, termos_pix, art_html)
+    print('[DIAG-PAC] ' + str(pacote))
 
     ok_cD = pacote.get("tamanho_mb", 0) > 0
 
