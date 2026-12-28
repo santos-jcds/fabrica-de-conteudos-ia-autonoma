@@ -111,7 +111,7 @@ def ler_ordem_ceo():
 
     ORDEM_COMPLETA["estudio"] = est
 
-    if not nicho and est in ("2", "3"): nicho = (ordem.get("ordem") or ordem.get("pauta") or "")[:90]
+    if not nicho and est in ("2", "3"): nicho = (pauta or "")[:90]
 
     cmd = (ordem.get("comando") or pauta).strip()
 
