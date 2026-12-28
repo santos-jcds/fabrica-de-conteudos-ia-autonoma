@@ -1,0 +1,29 @@
+﻿{
+  "mcpServers": {
+    "filesystem": {
+      "command": "npx.cmd",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "C:\\fabrica-ia"
+      ]
+    },
+    "github": {
+      "command": "npx.cmd",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-github"
+      ],
+      "env": {
+        "GITHUB_PERSONAL_ACCESS_TOKEN": ""
+      }
+    },
+    "cloudflare": {
+      "command": "npx.cmd",
+      "args": [
+        "-y",
+        "@cloudflare/mcp-server-cloudflare"
+      ]
+    }
+  }
+}

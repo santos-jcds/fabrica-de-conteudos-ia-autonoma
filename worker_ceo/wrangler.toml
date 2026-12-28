@@ -1,0 +1,7 @@
+name = "fabrica-api-ceo"
+main = "index.js"
+compatibility_date = "2026-12-01"
+
+[[kv_namespaces]]
+binding = "COFRE_CEO"
+id = "c396e655caf341bba33110c60074d7d8"
