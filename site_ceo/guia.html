@@ -63,29 +63,29 @@ function filtrarManual(){const q=filtroGuia.value.toLowerCase();document.querySe
 function consultarGuiaIA(){const q=pergGuia.value.trim();if(!q){alert("Digite sua dúvida operacional.");return;}dispararOrdemCEO({estudio:"4",tipo_comando:"CONSULTA_GUIA_IA",comando:"CONSULTOR GUIA IA (4 NIVEIS: 1-Passo a passo direto nos Estudios 1/2/3; 2-Adaptacao interna; 3-Sugestao gratuita/open-source acoplavel; 4-Governanca CEO): "+q},"btnGuia","respGuia");}
 </script>
 <div id="estacao_auditoria_ceo" style="margin:18px 0;padding:18px;background:#0f172a;border:1px solid #38bdf8;border-radius:12px;">
-  <h3 style="margin:0 0 8px 0;color:#38bdf8;">??? Central de Auditoria Pr?-Voo & Auto-Reparo do CEO</h3>
-  <p style="margin:0 0 14px 0;font-size:13px;color:#cbd5e1;">Acione qualquer verifica??o abaixo antes ou depois de produzir nos Est?dios 1, 2, 3 ou 4:</p>
+  <h3 style="margin:0 0 8px 0;color:#38bdf8;">🛡️ Central de Auditoria Pré-Voo &amp; Auto-Reparo do CEO</h3>
+  <p style="margin:0 0 14px 0;font-size:13px;color:#cbd5e1;">Acione qualquer verificação abaixo antes ou depois de produzir nos Estúdios 1, 2, 3 ou 4:</p>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;">
     <div style="background:#1e293b;padding:12px;border-radius:8px;border:1px solid #334155;">
-      <button onclick="rodarAuditoriaEstudio4('estatica')" style="width:100%;padding:10px;background:#0284c7;color:#fff;border:none;border-radius:6px;font-weight:bold;cursor:pointer;">?? 1. Auditoria Est?tica & Seguran?a (Ruff + Bandit)</button>
-      <p style="margin:8px 0 0 0;font-size:12px;color:#94a3b8;">Verifica se h? algum erro oculto, vari?vel solta ou falha de seguran?a nos scripts.</p>
+      <button onclick="rodarAuditoriaEstudio4('estatica')" style="width:100%;padding:10px;background:#0284c7;color:#fff;border:none;border-radius:6px;font-weight:bold;cursor:pointer;">🔍 1. Auditoria Estática &amp; Segurança (Ruff + Bandit)</button>
+      <p style="margin:8px 0 0 0;font-size:12px;color:#94a3b8;">Verifica se há algum erro oculto, variável solta ou falha de segurança nos scripts.</p>
     </div>
     <div style="background:#1e293b;padding:12px;border-radius:8px;border:1px solid #334155;">
-      <button onclick="rodarAuditoriaEstudio4('conexoes')" style="width:100%;padding:10px;background:#059669;color:#fff;border:none;border-radius:6px;font-weight:bold;cursor:pointer;">?? 2. Auditoria de Conex?es Reais (APIs & Nuvem)</button>
-      <p style="margin:8px 0 0 0;font-size:12px;color:#94a3b8;">Testa na pr?tica se Gemini, Groq, GitHub, Cloudflare Pages e Worker est?o respondendo sem bloqueio.</p>
+      <button onclick="rodarAuditoriaEstudio4('conexoes')" style="width:100%;padding:10px;background:#059669;color:#fff;border:none;border-radius:6px;font-weight:bold;cursor:pointer;">🌐 2. Auditoria de Conexões Reais (APIs &amp; Nuvem)</button>
+      <p style="margin:8px 0 0 0;font-size:12px;color:#94a3b8;">Testa na prática se Gemini, Groq, GitHub, Cloudflare Pages e Worker estão respondendo sem bloqueio.</p>
     </div>
     <div style="background:#1e293b;padding:12px;border-radius:8px;border:1px solid #334155;">
-      <button onclick="rodarAuditoriaEstudio4('contratos')" style="width:100%;padding:10px;background:#7c3aed;color:#fff;border:none;border-radius:6px;font-weight:bold;cursor:pointer;">?? 3. Auditoria de Integra??o & Contratos (Pytest + Telemetria)</button>
-      <p style="margin:8px 0 0 0;font-size:12px;color:#94a3b8;">Valida todas as liga??es entre os Est?dios 1, 2, 3 e Est?dio 4, CrewAI e mem?ria/cota livre.</p>
+      <button onclick="rodarAuditoriaEstudio4('contratos')" style="width:100%;padding:10px;background:#7c3aed;color:#fff;border:none;border-radius:6px;font-weight:bold;cursor:pointer;">🧪 3. Auditoria de Integração &amp; Contratos (Pytest + Telemetria)</button>
+      <p style="margin:8px 0 0 0;font-size:12px;color:#94a3b8;">Valida todas as ligações entre os Estúdios 1, 2, 3 e Estúdio 4, CrewAI e memória/cota livre.</p>
     </div>
     <div style="background:#1e293b;padding:12px;border-radius:8px;border:1px solid #334155;">
-      <button onclick="rodarAuditoriaEstudio4('reparo')" style="width:100%;padding:10px;background:#d97706;color:#fff;border:none;border-radius:6px;font-weight:bold;cursor:pointer;">??? 4. Auto-Reparo Imediato (auto_reparo_ceo.py + Aider)</button>
-      <p style="margin:8px 0 0 0;font-size:12px;color:#94a3b8;">Identifica qualquer falha de c?digo ou arquivo e executa a corre??o autom?tica imediatamente.</p>
+      <button onclick="rodarAuditoriaEstudio4('reparo')" style="width:100%;padding:10px;background:#d97706;color:#fff;border:none;border-radius:6px;font-weight:bold;cursor:pointer;">🛠️ 4. Auto-Reparo Imediato (auto_reparo_ceo.py + Aider)</button>
+      <p style="margin:8px 0 0 0;font-size:12px;color:#94a3b8;">Identifica qualquer falha de código ou arquivo e executa a correção automática imediatamente.</p>
     </div>
   </div>
   <div style="margin-top:12px;background:#1e293b;padding:12px;border-radius:8px;border:1px solid #38bdf8;">
-    <button onclick="rodarAuditoriaEstudio4('geral')" style="width:100%;padding:12px;background:linear-gradient(90deg,#0284c7,#7c3aed);color:#fff;border:none;border-radius:6px;font-weight:bold;font-size:14px;cursor:pointer;">?? 5. Verifica??o Geral / Completa (Pr?-Voo Total dos 4 Est?dios)</button>
-    <p style="margin:8px 0 0 0;font-size:12px;color:#cbd5e1;">Executa todas as 4 auditorias em sequ?ncia ?nica (Hardware/RAM, C?digo/Seguran?a, Conex?es Reais, Contratos Pytest e Auto-Reparo) antes de iniciar produ??es.</p>
+    <button onclick="rodarAuditoriaEstudio4('geral')" style="width:100%;padding:12px;background:linear-gradient(90deg,#0284c7,#7c3aed);color:#fff;border:none;border-radius:6px;font-weight:bold;font-size:14px;cursor:pointer;">🚀 5. Verificação Geral / Completa (Pré-Voo Total dos 4 Estúdios)</button>
+    <p style="margin:8px 0 0 0;font-size:12px;color:#cbd5e1;">Executa todas as 4 auditorias em sequência única (Hardware/RAM, Código/Segurança, Conexões Reais, Contratos Pytest e Auto-Reparo) antes de iniciar produções.</p>
   </div>
   <pre id="saida_auditoria_estudio4" style="margin:14px 0 0 0;padding:12px;background:#020617;color:#a7f3d0;border-radius:8px;font-size:12px;white-space:pre-wrap;max-height:260px;overflow:auto;">Aguardando acionamento de auditoria pelo CEO...</pre>
 </div>
