@@ -148,7 +148,9 @@ def montar_video_dinamico(lista_mp3, lista_midia, saida_final, texto_completo=""
         v_id, v_pitch, v_rate = resolver_voz_e_idade(os.environ.get("VOZ_CEO", "pt-BR-AntonioNeural|-6Hz|-5%"))
         asyncio.run(sintetizar_com_legenda(texto_completo or "Conteudo produzido pela Fabrica Autonoma.", audio_full, srt_full, voz=v_id, pitch=v_pitch, rate=v_rate))
         print('[DIAG-AUD] audio_size=' + str(os.path.getsize(audio_full) if os.path.exists(audio_full) else 0))
-    except Exception:
+    except Exception as e:
+        print('[DIAG-ERR-TTS] ' + type(e).__name__ + ': ' + str(e))
+        import traceback; traceback.print_exc()
         return False
     if not os.path.exists(audio_full) or os.path.getsize(audio_full) < 2000:
         return False
