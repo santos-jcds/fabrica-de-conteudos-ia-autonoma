@@ -1,4 +1,4 @@
-﻿"""Busca semantica de midia para o Estudio 2.
+"""Busca semantica de midia para o Estudio 2.
 
 Segmenta o roteiro em cenas, gera queries por cena e ranqueia midias
 candidatas por similaridade semantica usando EmbeddingGemma 300M.
@@ -13,7 +13,7 @@ import numpy as np
 _MODEL_CACHE = {}
 _MODELO_DEFAULT = os.getenv(
     "BUSCA_SEMANTICA_MODELO",
-    "google/embeddinggemma-300m",
+    "intfloat/multilingual-e5-large",
 )
 
 
@@ -57,7 +57,7 @@ def gerar_queries_por_cena(cenas):
 
 def embedar_textos(textos):
     if not textos:
-        return np.zeros((0, 768), dtype=np.float32)
+        return np.zeros((0, 1024), dtype=np.float32)
     modelo = _carregar_modelo()
     vetores = modelo.encode(textos, normalize_embeddings=True, show_progress_bar=False)
     return np.asarray(vetores, dtype=np.float32)
@@ -77,9 +77,9 @@ def _texto_da_midia(m):
 def rankear_midias(queries, midias, threshold=0.25, penalidade_repeticao=0.15):
     if not queries or not midias:
         return []
-    q_emb = embedar_textos(queries)
+    q_emb = embedar_textos(["query: " + q for q in queries])
     m_textos = [_texto_da_midia(m) for m in midias]
-    m_emb = embedar_textos(m_textos)
+    m_emb = embedar_textos(["passage: " + t for t in m_textos])
     usadas = set()
     resultado = []
     for i, q in enumerate(queries):
