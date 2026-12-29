@@ -1,0 +1,10 @@
+﻿
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.bak
+worker_ceo/.wrangler/
+.venv/
+.env
+token_gh.txt

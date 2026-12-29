@@ -38,7 +38,7 @@ def _baixar_arq(url, dest, min_bytes, hdr):
 
 def buscar_midia_6_fontes(termos_lista, qtd_total=20):
     os.makedirs("producao_pronta/clipes", exist_ok=True)
-    arquivos = list()
+    midias = list()
     pk = os.getenv("PIXABAY_API_KEY", "").strip()
     hdr = {"User-Agent": "FabricaAutonomaIA/1.0"}
     h_pix = ".".join(["pixabay", "com"])
@@ -50,62 +50,69 @@ def buscar_midia_6_fontes(termos_lista, qtd_total=20):
     idx = 0
     for termo in termos_lista:
         q = requests.utils.quote(termo)
-        if pk and len(arquivos) < qtd_total:
+        if pk and len(midias) < qtd_total:
             try:
                 for hit in requests.get(f"https://{h_pix}/api/videos/?key={pk}&q={q}&per_page=3&safesearch=true", timeout=20).json().get("hits", [])[:3]:
                     v_url = hit.get("videos", {}).get("small", {}).get("url") or hit.get("videos", {}).get("medium", {}).get("url")
+                    tags = hit.get("tags", "")
                     if v_url and _baixar_arq(v_url, f"producao_pronta/clipes/m_{idx+1}.mp4", 35000, hdr):
                         idx += 1
-                        arquivos.append(f"producao_pronta/clipes/m_{idx}.mp4")
+                        midias.append({"path": f"producao_pronta/clipes/m_{idx}.mp4", "titulo": str(termo), "tags": str(tags), "fonte": "pixabay-video", "termo": str(termo)})
             except Exception:
                 pass
-        if pk and len(arquivos) < qtd_total:
+        if pk and len(midias) < qtd_total:
             try:
                 for hit in requests.get(f"https://{h_pix}/api/?key={pk}&q={q}&image_type=photo&per_page=3&safesearch=true", timeout=20).json().get("hits", [])[:3]:
                     i_url = hit.get("largeImageURL") or hit.get("webformatURL")
+                    tags = hit.get("tags", "")
                     if i_url and _baixar_arq(i_url, f"producao_pronta/clipes/m_{idx+1}.jpg", 15000, hdr):
                         idx += 1
-                        arquivos.append(f"producao_pronta/clipes/m_{idx}.jpg")
+                        midias.append({"path": f"producao_pronta/clipes/m_{idx}.jpg", "titulo": str(termo), "tags": str(tags), "fonte": "pixabay-image", "termo": str(termo)})
             except Exception:
                 pass
-        if len(arquivos) < qtd_total:
+        if len(midias) < qtd_total:
             try:
                 for res in requests.get(f"https://{h_open}/v1/images/?q={q}&page_size=3", headers=hdr, timeout=20).json().get("results", [])[:3]:
                     i_url = res.get("url", "")
+                    tit = res.get("title", "")
                     if i_url and _baixar_arq(i_url, f"producao_pronta/clipes/m_{idx+1}.jpg", 15000, hdr):
                         idx += 1
-                        arquivos.append(f"producao_pronta/clipes/m_{idx}.jpg")
+                        midias.append({"path": f"producao_pronta/clipes/m_{idx}.jpg", "titulo": str(tit or termo), "tags": str(termo), "fonte": "openverse", "termo": str(termo)})
             except Exception:
                 pass
-        if len(arquivos) < qtd_total:
+        if len(midias) < qtd_total:
             try:
                 pages = requests.get(f"https://{h_wiki}/w/api.php?action=query&generator=search&gsrsearch=filetype:bitmap+{q}&gsrlimit=3&prop=imageinfo&iiprop=url&format=json", headers=hdr, timeout=20).json().get("query", {}).get("pages", {})
                 for p_val in pages.values():
                     i_url = p_val.get("imageinfo", [{}])[0].get("url", "")
+                    tit = p_val.get("title", "")
                     if i_url and any(i_url.lower().endswith(ext) for ext in [".jpg", ".jpeg", ".png"]) and _baixar_arq(i_url, f"producao_pronta/clipes/m_{idx+1}.jpg", 15000, hdr):
                         idx += 1
-                        arquivos.append(f"producao_pronta/clipes/m_{idx}.jpg")
+                        midias.append({"path": f"producao_pronta/clipes/m_{idx}.jpg", "titulo": str(tit or termo), "tags": str(termo), "fonte": "wikimedia", "termo": str(termo)})
             except Exception:
                 pass
-        if len(arquivos) < qtd_total:
+        if len(midias) < qtd_total:
             try:
                 for item in requests.get(f"https://{h_nasa}/search?q={q}&media_type=image", headers=hdr, timeout=15).json().get("collection", {}).get("items", [])[:2]:
                     links = item.get("links", [])
+                    dat = item.get("data", [{}])
+                    tit = dat[0].get("title", "") if dat else ""
                     if links and links[0].get("href") and _baixar_arq(links[0]["href"], f"producao_pronta/clipes/m_{idx+1}.jpg", 15000, hdr):
                         idx += 1
-                        arquivos.append(f"producao_pronta/clipes/m_{idx}.jpg")
+                        midias.append({"path": f"producao_pronta/clipes/m_{idx}.jpg", "titulo": str(tit or termo), "tags": str(termo), "fonte": "nasa", "termo": str(termo)})
             except Exception:
                 pass
-        if len(arquivos) < qtd_total:
+        if len(midias) < qtd_total:
             try:
-                for item in requests.get(f"https://{h_artic}/api/v1/artworks/search?q={q}&limit=2&fields=image_id", headers=hdr, timeout=15).json().get("data", [])[:2]:
+                for item in requests.get(f"https://{h_artic}/api/v1/artworks/search?q={q}&limit=2&fields=image_id,title", headers=hdr, timeout=15).json().get("data", [])[:2]:
                     img_id = item.get("image_id")
+                    tit = item.get("title", "")
                     if img_id and _baixar_arq(f"https://{h_iiif}/iiif/2/{img_id}/full/843,/0/default.jpg", f"producao_pronta/clipes/m_{idx+1}.jpg", 15000, hdr):
                         idx += 1
-                        arquivos.append(f"producao_pronta/clipes/m_{idx}.jpg")
+                        midias.append({"path": f"producao_pronta/clipes/m_{idx}.jpg", "titulo": str(tit or termo), "tags": str(termo), "fonte": "artic", "termo": str(termo)})
             except Exception:
                 pass
-    return arquivos
+    return midias
 
 import re as _re_tts
 
@@ -235,9 +242,21 @@ def produzir_pacote_revisao_ceo(nicho, capitulos_texto, termos_visuais, artigo_h
     print('[DIAG-PPRC] START')
     os.makedirs("producao_pronta/audios", exist_ok=True)
     termos = termos_visuais if isinstance(termos_visuais, list) else [termos_visuais, "human emotion", "psychology", "people"]
-    midias = buscar_midia_6_fontes(termos, qtd_total=20)
-    print('[DIAG-MID] midias=' + str(len(midias)))
+    midias_meta = buscar_midia_6_fontes(termos, qtd_total=20)
     texto_unificado = "\n\n".join(capitulos_texto)
+    midias = [m["path"] for m in midias_meta]
+    try:
+        from busca_semantica import montar_manifesto, salvar_manifesto
+        manifesto = montar_manifesto(texto_unificado, midias_meta, max_cenas=8)
+        run_id = os.getenv("GITHUB_RUN_ID", "local")
+        os.makedirs("relatorios", exist_ok=True)
+        salvar_manifesto(manifesto, f"relatorios/EST2_MIDIA_MANIFEST_{run_id}.json")
+        ordenadas = [e["midia_path"] for e in manifesto["escolhas"] if e.get("midia_path")]
+        if ordenadas:
+            midias = ordenadas
+        print(f"[DIAG-SEM] cenas={manifesto['total_cenas']} midias_escolhidas={len(midias)}")
+    except Exception as e:
+        print(f"[DIAG-SEM-ERR] {type(e).__name__}: {e}")
     video_final = "producao_pronta/VIDEO_MESTRE_REVISAO_CEO.mp4"
     ok_vid = montar_video_dinamico(list(), midias, video_final, texto_completo=texto_unificado)
     cortes = gerar_cortes_derivados(video_final) if ok_vid else list()
@@ -267,6 +286,6 @@ def produzir_pacote_revisao_ceo(nicho, capitulos_texto, termos_visuais, artigo_h
         "video_mestre": video_final if ok_vid else "Pendente",
         "tamanho_mb": round(os.path.getsize(video_final) / (1024 * 1024), 2) if ok_vid else 0,
         "total_cortes": len(cortes),
-        "clipes_pixabay": len(midias)
+        "clipes_pixabay": len(midias_meta), "clipes_usados": len(midias)
     }
 
