@@ -36,6 +36,13 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: 'requirements.txt'
+      - name: Cache HuggingFace (EmbeddingGemma)
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: ${{ runner.os }}-hf-embeddinggemma-v1
       - name: Instalar dependencias da Fabrica
         run: |
           pip install --upgrade pip
