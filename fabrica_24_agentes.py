@@ -363,7 +363,15 @@ Responda OBRIGATORIAMENTE usando exatamente estas etiquetas (sem JSON, apenas te
 
 
 
-    dados, motor_usado = chamar_ia_validada(prompt_completo)
+    try:
+        print("[DIAG-CREWAI] Tentando orquestracao via CrewAI (45 agentes + DeepSeek)...")
+        from orquestrador_crewai import executar_orquestracao_crewai
+        dados = executar_orquestracao_crewai(tipo_cmd, nicho_in, merc_in, pauta_in, ORDEM_COMPLETA)
+        motor_usado = "CrewAI (DeepSeek R1 + Llama 3.3 + Gemini 2.5 Flash)"
+        print("[DIAG-CREWAI] Orquestracao CrewAI concluida com sucesso")
+    except Exception as e_crew:
+        print(f"[DIAG-CREWAI-FALLBACK] {type(e_crew).__name__}: {e_crew}")
+        dados, motor_usado = chamar_ia_validada(prompt_completo)
 
     marcar_celula(2, "Celula B - Roteiros TV (Agentes 7-9)", "C1")
 
