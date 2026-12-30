@@ -1,0 +1,41 @@
+{
+  "versao": 1,
+  "modelo": "intfloat/multilingual-e5-large",
+  "roteiro_len": 2510,
+  "total_cenas": 4,
+  "total_midias_candidatas": 20,
+  "escolhas": [
+    {
+      "cena": 0,
+      "query": "Você fez uma promessa a si mesmo. Uma promessa solene, feita no silêncio da dor, de que nunca mais aceitaria ser tratado com descaso. Você jurou que mudaria, que se protegeria, que valorizaria sua própria paz acima de qualquer aprovação externa. Mas o tempo passou, e a história se repetiu. Não foi um acidente. Não foi falta de sorte. Foi a armadilha invisível do seu próprio inconsciente. Hoje, vam",
+      "score": 0.8107,
+      "midia_path": "producao_pronta/clipes/m_16.jpg",
+      "midia_titulo": "1ª reunião do Conselho Executivo: nova diretoria da AMB 13.12.22",
+      "midia_fonte": "openverse"
+    },
+    {
+      "cena": 1,
+      "query": "Existe uma lógica cruel na psicologia humana: o que é familiar parece seguro, mesmo quando é destrutivo. Seu cérebro, programado por experiências passadas, muitas vezes familiares, confunde intensidade emocional com conexão. Quando alguém te faz sentir aquele misto de ansiedade e alívio, seu sistema nervoso registra como \"conhecimento\". Você não está escolhendo a pessoa errada; você está escolendo",
+      "score": 0.8047,
+      "midia_path": "producao_pronta/clipes/m_9.jpg",
+      "midia_titulo": "Cerimônia de instalação do Conselho Nacional de Políticas Indigenistas (CNPI)",
+      "midia_fonte": "openverse"
+    },
+    {
+      "cena": 2,
+      "query": "Antes de tentar mudar o outro, pergunte-se: o que você precisa numa relação? E mais importante: o que você costuma aceitar quando está com medo de ficar só? O medo do abandono é um poderoso anestésico para a autoestima. Ele nos faz baixar a guarda, ignorar sinais de alerta e romantizar a instabilidade. Observe seus gatilhos. Quando a outra pessoa se afasta, você se encolhe ou se exibe? Quando ela ",
+      "score": 0.7669,
+      "midia_path": "producao_pronta/clipes/m_17.jpg",
+      "midia_titulo": "CEL. QOBM Clóvis Araújo Pinto Júnior e Cel. QOBM Francisco Ferreira Máximo Filho, Secretário Executivo de Ações de Proteção e Defesa Civil do Estado do Amazonas.",
+      "midia_fonte": "openverse"
+    },
+    {
+      "cena": 3,
+      "query": "Este não é um vídeo para você salvar e esquecer. É um convite para uma conversa interna urgente. Salve este conteúdo, mas não como um lembrete de dor, e sim como um marco de consciência. Responda com calma, não com raiva: qual foi o último momento em que você escolheu a familiaridade tóxica em vez da paz desconhecida? Identificar esse momento é o primeiro passo para quebrar o ciclo. Você não está ",
+      "score": 0.8119,
+      "midia_path": "producao_pronta/clipes/m_8.jpg",
+      "midia_titulo": "Conselho Comunal na Venezuela possui placa em homenagem a Marielle Franco. Foto: Michele de Mello.",
+      "midia_fonte": "openverse"
+    }
+  ]
+}
