@@ -437,6 +437,12 @@ Responda OBRIGATORIAMENTE usando exatamente estas etiquetas (sem JSON, apenas te
 
     executar_extras_estudios(ORDEM_COMPLETA, nicho, chr(10).join(caps_list))
 
+    try:
+        from orquestradores import orquestrador_producao
+        dec = orquestrador_producao(ORDEM_COMPLETA)
+        print("[DIAG-ORQ] 7 orquestradores acionados: " + ", ".join(d["agente"] for d in dec["decisoes"].values()))
+    except Exception as e_orq:
+        print(f"[DIAG-ORQ-ERR] {type(e_orq).__name__}: {e_orq}")
     pacote = produzir_pacote_revisao_ceo(nicho, caps_list, termos_pix, art_html)
     print('[DIAG-PAC] ' + str(pacote))
 
