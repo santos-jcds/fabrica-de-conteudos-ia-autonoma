@@ -1,0 +1,41 @@
+{
+  "versao": 1,
+  "modelo": "intfloat/multilingual-e5-large",
+  "roteiro_len": 2379,
+  "total_cenas": 4,
+  "total_midias_candidatas": 21,
+  "escolhas": [
+    {
+      "cena": 0,
+      "query": "O silêncio é ensurdecedor. Você olha para a tela bloqueada e sente o estômago apertar, não pela raiva, mas pela familiaridade dolorosa. \"Como eu deixei isso acontecer de novo?\" A pergunta ecoa como uma acusação. Você prometeu a si mesmo, com todas as forças, que nunca mais cairia nesse padrão. Que nunca mais se sentiria invisível, ignorado ou descartado. Mas aqui está você, de novo, no mesmo lugar",
+      "score": 0.8187,
+      "midia_path": "producao_pronta/clipes/m_9.jpg",
+      "midia_titulo": "Atlas Mountains",
+      "midia_fonte": "openverse"
+    },
+    {
+      "cena": 1,
+      "query": "Mudam as pessoas. Mudam as histórias. Os nomes são diferentes, os cenários mudam, mas a sensação de vazio no peito é a mesma. Isso assusta. Porque sugere que o problema não é quem você escolheu, mas quem você é. Ou pior, o que você aceita. A psicologia explica que o que é familiar, mesmo que doloroso, parece seguro para o nosso subconsciente. O caos familiar influencia nossas escolhas adultas, faz",
+      "score": 0.8239,
+      "midia_path": "producao_pronta/clipes/m_8.jpg",
+      "midia_titulo": "Family is a reflection of who I am, who I was and who I'll become[Day192]*",
+      "midia_fonte": "openverse"
+    },
+    {
+      "cena": 2,
+      "query": "Antes de se culpar, observe. Do que você realmente precisa numa relação? Respeito? Atenção? Segurança? Agora, a pergunta mais difícil: o que você tem aceitado em troca? Muitas vezes, aceitamos migalhas de afeto porque é tudo o que conhecemos. Aceitamos a indiferença porque a rejeição total parece mais ameaçadora. Aceitamos a baixa estima porque a autoestima exige trabalho que preferimos evitar. A ",
+      "score": 0.7975,
+      "midia_path": "producao_pronta/clipes/m_7.jpg",
+      "midia_titulo": "PICT4008 Objects in the rear view mirror may appear closer than they are",
+      "midia_fonte": "openverse"
+    },
+    {
+      "cena": 3,
+      "query": "Salve este vídeo. Não para guardar a dor, mas para guardar a pergunta. \"O que eu aceito?\" É a chave que destranca a porta do padrão. Na próxima vez que sentir aquela familiaridade perigosa, antes de agir, antes de enviar a mensagem, antes de pedir desculpas, pare. Pergunte-se: estou escolhendo por amor ou por costume? Você tem o poder de mudar a narrativa. Não mudando as pessoas ao seu redor, mas ",
+      "score": 0.8028,
+      "midia_path": "producao_pronta/clipes/m_18.jpg",
+      "midia_titulo": "Lucky Strike of Lightning {Explore}",
+      "midia_fonte": "openverse"
+    }
+  ]
+}
