@@ -1,0 +1,41 @@
+{
+  "versao": 1,
+  "modelo": "intfloat/multilingual-e5-large",
+  "roteiro_len": 2829,
+  "total_cenas": 4,
+  "total_midias_candidatas": 20,
+  "escolhas": [
+    {
+      "cena": 0,
+      "query": "Você fez a promessa mais solene da sua vida: nunca mais cairia nessa armadilha. Nunca mais aceitaria a indiferença, o silêncio ou a manipulação. Você jurou que estava livre. Mas aqui estamos nós, de novo, no mesmo lugar, sentindo o mesmo nó no estômago. Não é coincidência. Não é falta de sorte. É um padrão. A mente humana busca conforto no familiar, mesmo quando esse familiar é doloroso. Se você s",
+      "score": 0.8124,
+      "midia_path": "producao_pronta/clipes/m_16.jpg",
+      "midia_titulo": "1ª reunião do Conselho Executivo: nova diretoria da AMB 13.12.22",
+      "midia_fonte": "openverse"
+    },
+    {
+      "cena": 1,
+      "query": "Mudam as pessoas, mudam os nomes, mudam as histórias, mas a sensação é a mesma: a de não ser suficiente. Por que isso acontece? A psicologia explica que o trauma não cicatriza sozinho; ele se disfarça. Quando a criança em você aprendeu que amor vem com dor, seu cérebro criou um atalho neural. Ele procura a dor para se sentir \"em casa\". Isso não é fraqueza, é sobrevivência. O problema não é a pesso",
+      "score": 0.809,
+      "midia_path": "producao_pronta/clipes/m_17.jpg",
+      "midia_titulo": "CEL. QOBM Clóvis Araújo Pinto Júnior e Cel. QOBM Francisco Ferreira Máximo Filho, Secretário Executivo de Ações de Proteção e Defesa Civil do Estado do Amazonas.",
+      "midia_fonte": "openverse"
+    },
+    {
+      "cena": 2,
+      "query": "Antes de decidir o próximo passo, faça uma auditoria fria da sua relação. Do que você realmente precisa? Segurança? Atenção? Validação? E o que você costuma aceitar em troca? Muitas vezes, aceitamos migalhas de afeto porque temos medo do vazio. O vazio é assustador, mas é nele que reside a sua liberdade. Identifique o seu \"gatilho de aceitação\". É aquela frase que você ouve e pensa \"ah, tudo bem\".",
+      "score": 0.8048,
+      "midia_path": "producao_pronta/clipes/m_8.jpg",
+      "midia_titulo": "Conselho Comunal na Venezuela possui placa em homenagem a Marielle Franco. Foto: Michele de Mello.",
+      "midia_fonte": "openverse"
+    },
+    {
+      "cena": 3,
+      "query": "A mudança não acontece quando você encontra a pessoa perfeita, mas quando você se recusa a ser a vítima do seu próprio padrão. Salve este vídeo. Não como um lembrete de dor, mas como um contrato com você mesmo. Responda com calma: qual é a primeira coisa que você vai parar de aceitar amanhã? A repetição termina no momento em que a consciência assume o volante. Você não está condenado a viver a mes",
+      "score": 0.7995,
+      "midia_path": "producao_pronta/clipes/m_9.jpg",
+      "midia_titulo": "Cerimônia de instalação do Conselho Nacional de Políticas Indigenistas (CNPI)",
+      "midia_fonte": "openverse"
+    }
+  ]
+}

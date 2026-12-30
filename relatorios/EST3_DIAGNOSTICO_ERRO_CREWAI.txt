@@ -1,0 +1,4 @@
+=== ALERTA FAIL-FAST CREWAI (45 AGENTES) ===
+DEPARTAMENTO: Execucao Conselho Supremo CrewAI
+MOTIVO EXATO: litellm.BadRequestError: GroqException - The model `deepseek-r1-distill-llama-70b` has been decommissioned and is no longer supported. Please refer to https://console.groq.com/docs/deprecations for a recommendation on which model to use instead.
+OPCOES / COMO CORRIGIR: Consulte o Comite Multi-IA no Estudio 4 ou verifique cotas/chaves.
