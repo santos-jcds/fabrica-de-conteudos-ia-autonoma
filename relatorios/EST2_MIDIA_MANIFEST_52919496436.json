@@ -1,0 +1,41 @@
+{
+  "versao": 1,
+  "modelo": "intfloat/multilingual-e5-large",
+  "roteiro_len": 2328,
+  "total_cenas": 4,
+  "total_midias_candidatas": 21,
+  "escolhas": [
+    {
+      "cena": 0,
+      "query": "Você fez uma promessa solene. Jurou que nunca mais viveria aquele ciclo de dor, de rejeição, de silêncio ensurdecedor. Mas o tempo passou, as pessoas mudaram, e a história se repetiu com uma precisão assustadora. Não é coincidência. É um padrão. A sensação de não ser valorizado retorna como uma sombra familiar, abraçando você com a mesma intensidade de sempre. Antes de você culpar o outro, ou pior",
+      "score": 0.8312,
+      "midia_path": "producao_pronta/clipes/m_9.jpg",
+      "midia_titulo": "Thích Quảng Đức",
+      "midia_fonte": "openverse"
+    },
+    {
+      "cena": 1,
+      "query": "Mudam as pessoas, mudam os cenários, mas a emoção central permanece intacta. Por que o que é familiar parece tão atraente, mesmo quando nos destrói? A psicologia explica que o cérebro busca segurança na previsibilidade. Se a sua infância ou experiências passadas associaram amor a sofrimento ou negligência, seu sistema nervoso interpreta a dor como \"casa\". Você não está escolhendo o errado; você es",
+      "score": 0.8175,
+      "midia_path": "producao_pronta/clipes/m_7.jpg",
+      "midia_titulo": "Verrà la morte e avrà i tuoi occhi",
+      "midia_fonte": "openverse"
+    },
+    {
+      "cena": 2,
+      "query": "Antes de se julgar, mude a pergunta. Em vez de \"por que eu faço isso?\", pergunte: \"do que eu preciso numa relação que estou tentando obter de forma errada?\" E mais importante: \"o que eu aceito que não deveria aceitar?\" A dor recorrente é muitas vezes um grito por validação, por pertencimento, ou por controle. Quando não sabemos como pedir isso diretamente, atraímos situações que nos forçam a senti",
+      "score": 0.7955,
+      "midia_path": "producao_pronta/clipes/m_8.jpg",
+      "midia_titulo": "Amaterasu and Susano-O",
+      "midia_fonte": "openverse"
+    },
+    {
+      "cena": 3,
+      "query": "Salve este vídeo. Não como um lembrete de culpa, mas como um convite à calma. A resposta não vem da raiva, mas da clareza. Identifique o padrão. Nomeie a necessidade. Escolha conscientemente o que aceitar e o que rejeitar. A mudança real não começa quando você encontra a pessoa certa, mas quando você para de aceitar o que te diminui. Você tem o poder de quebrar o ciclo. A pergunta não é mais \"por ",
+      "score": 0.7868,
+      "midia_path": "producao_pronta/clipes/m_18.jpg",
+      "midia_titulo": "Never Walk Alone",
+      "midia_fonte": "openverse"
+    }
+  ]
+}
