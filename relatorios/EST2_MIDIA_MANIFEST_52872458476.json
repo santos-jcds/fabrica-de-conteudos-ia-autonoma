@@ -1,0 +1,41 @@
+{
+  "versao": 1,
+  "modelo": "intfloat/multilingual-e5-large",
+  "roteiro_len": 2899,
+  "total_cenas": 4,
+  "total_midias_candidatas": 20,
+  "escolhas": [
+    {
+      "cena": 0,
+      "query": "Você prometeu a si mesmo que nunca mais viveria isso. Que a dor seria única, que a cicatriz seria o final. Mas aqui está você, de novo, olhando para o vazio que a outra pessoa deixou. Não se culpe por sentir. Isso não é fraqueza; é memória. Seu corpo e sua mente reconhecem a dor porque ela é familiar. O desconhecido assusta mais do que o sofrimento conhecido. Você não está repetindo o erro por bur",
+      "score": 0.8165,
+      "midia_path": "producao_pronta/clipes/m_16.jpg",
+      "midia_titulo": "1ª reunião do Conselho Executivo: nova diretoria da AMB 13.12.22",
+      "midia_fonte": "openverse"
+    },
+    {
+      "cena": 1,
+      "query": "Mudam as pessoas. Mudam as histórias. Os nomes mudam, as cidades mudam, mas a batida do coração quando a porta se fecha é a mesma. Isso acontece porque o padrão é estrutural. Você aceita menos do que merece não por falta de autoestima, mas por medo do abandono. Se ser amado significa ser abandonado depois, talvez o abandono seja mais seguro que a vulnerabilidade total. Observe suas escolhas. Você ",
+      "score": 0.8071,
+      "midia_path": "producao_pronta/clipes/m_9.jpg",
+      "midia_titulo": "Cerimônia de instalação do Conselho Nacional de Políticas Indigenistas (CNPI)",
+      "midia_fonte": "openverse"
+    },
+    {
+      "cena": 2,
+      "query": "Antes de se culpar, observe com frieza clínica. Do que você realmente precisa numa relação? Segurança? Validação? Parceria? E o que você costuma aceitar? Indiferença? Manipulação? Longas distâncias? Há uma dissonância brutal entre sua necessidade e sua aceitação. Essa lacuna é onde a dor mora. Você está ensinando as pessoas, com seu comportamento e suas tolerâncias, a tratá-lo de determinada forma",
+      "score": 0.7895,
+      "midia_path": "producao_pronta/clipes/m_8.jpg",
+      "midia_titulo": "Conselho Comunal na Venezuela possui placa em homenagem a Marielle Franco. Foto: Michele de Mello.",
+      "midia_fonte": "openverse"
+    },
+    {
+      "cena": 3,
+      "query": "Salve este vídeo. Não como lembrete de dor, mas como ponto de virada. Responda com calma, em silêncio, à pergunta: o que estou aceitando que não deveria? Escreva. Confronte. A cura começa quando paramos de romantizar a dor e começamos a dissecá-la. Você não está preso ao passado; você está preso ao presente que reproduz o passado. A liberdade é uma escolha diária de não aceitar menos. Mude a narra",
+      "score": 0.795,
+      "midia_path": "producao_pronta/clipes/m_2.mp4",
+      "midia_titulo": "Conselho",
+      "midia_fonte": "pixabay-video"
+    }
+  ]
+}
