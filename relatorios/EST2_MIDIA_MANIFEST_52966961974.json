@@ -1,0 +1,41 @@
+{
+  "versao": 1,
+  "modelo": "intfloat/multilingual-e5-large",
+  "roteiro_len": 2410,
+  "total_cenas": 4,
+  "total_midias_candidatas": 21,
+  "escolhas": [
+    {
+      "cena": 0,
+      "query": "Você jurou de pés juntos que nunca mais aceitaria migalhas. Prometeu que, na primeira bandeira vermelha, daria as costas e iria embora sem olhar para trás. No entanto, o tempo passou, outra pessoa cruzou o seu caminho com promessas diferentes e, de repente, você acordou exatamente no mesmo quarto escuro da indiferença. As conversas mudaram de tom, o cenário parece novo, mas aquele aperto esmagador",
+      "score": 0.7865,
+      "midia_path": "producao_pronta/clipes/m_21.mp4",
+      "midia_titulo": "hands letting go breaking connection",
+      "midia_fonte": "pixabay-video"
+    },
+    {
+      "cena": 1,
+      "query": "A verdade incômoda é que o nosso sistema nervoso prefere o sofrimento conhecido à incerteza da paz. Quando crescemos associando afeto a esforço, rejeição ou necessidade de provar nosso próprio valor, nosso cérebro passa a buscar inconscientemente parceiros que recriem esse mesmo desafio emocional. Você não atrai o que deseja conscientemente; você aceita aquilo que soa familiar ao seu corpo. Quando",
+      "score": 0.7817,
+      "midia_path": "producao_pronta/clipes/m_4.jpg",
+      "midia_titulo": "woman looking melancholic mirror",
+      "midia_fonte": "pixabay-image"
+    },
+    {
+      "cena": 2,
+      "query": "Essa repetição contínua não é falta de inteligência nem destino traçado; trata-se de um abismo entre o que você precisa e o que você tolera. Pare e observe friamente os últimos episódios: você necessita de reciprocidade clara, previsibilidade e respeito diário. Mas o que você efetivamente entrega em troca de migalhas de atenção? Você aceita o silêncio punitivo, tolera respostas vagas, releva gross",
+      "score": 0.7651,
+      "midia_path": "producao_pronta/clipes/m_20.mp4",
+      "midia_titulo": "hands letting go breaking connection",
+      "midia_fonte": "pixabay-video"
+    },
+    {
+      "cena": 3,
+      "query": "Antes de se punir com pensamentos amargos ou achar que o amor não serve para você, interrompa o ciclo com sobriedade. Não se culpe por ter acreditado; assuma a responsabilidade pelo que você autoriza a permanecer no seu espaço sagrado. Faça o exercício corajoso de colocar no papel: do que você realmente precisa para se sentir seguro e honrado numa relação? E, sem mentir para si mesmo, qual é a mín",
+      "score": 0.741,
+      "midia_path": "producao_pronta/clipes/m_19.mp4",
+      "midia_titulo": "hands letting go breaking connection",
+      "midia_fonte": "pixabay-video"
+    }
+  ]
+}
