@@ -1,0 +1,41 @@
+{
+  "versao": 1,
+  "modelo": "intfloat/multilingual-e5-large",
+  "roteiro_len": 2785,
+  "total_cenas": 4,
+  "total_midias_candidatas": 22,
+  "escolhas": [
+    {
+      "cena": 0,
+      "query": "Você fez a promessa mais difícil da sua vida: nunca mais. Disse para si mesmo que bastava uma vez, que a dor seria a lição definitiva. Mas aí, a história se repete. O mesmo olhar, a mesma manipulação sutil, a mesma sensação de estar errado por estar certo. E agora, a culpa bate à porta antes mesmo da compreensão. Você se pergunta: \"O que há de errado comigo? Por que eu não aprendo?\". Pare. Respire",
+      "score": 0.8358,
+      "midia_path": "producao_pronta/clipes/m_16.jpg",
+      "midia_titulo": "NOV232009",
+      "midia_fonte": "openverse"
+    },
+    {
+      "cena": 1,
+      "query": "Mudam as pessoas, mudam os cenários, mas a sensação de vazio continua. Por quê? Porque o seu sistema nervoso não reconhece \"pessoas\"; ele reconhece \"padrões\". O familiar, mesmo quando doloroso, gera uma sensação de segurança ilusória para o cérebro. Isso é chamado de \"resposta de ameaça\". Quando você está com alguém que é imprevisível ou frio, seu corpo entra em alerta constante, liberando adrenal",
+      "score": 0.8066,
+      "midia_path": "producao_pronta/clipes/m_8.jpg",
+      "midia_titulo": "Daddy or Unicorn Fairy?",
+      "midia_fonte": "openverse"
+    },
+    {
+      "cena": 2,
+      "query": "Antes de culpar-se, observe com frieza cirúrgica. O que você precisa de verdade numa relação? Segurança? Validação? Controle? E o que você costuma aceitar em troca? Muitas vezes, aceitamos menos do que merecemos porque o custo da solidão parece maior que o custo da má companhia. Isso é uma barganha inconsciente. A pergunta não é \"por que eu amo ele/ela?\", mas \"o que eu ganho ao ficar nessa dinâmic",
+      "score": 0.7969,
+      "midia_path": "producao_pronta/clipes/m_9.jpg",
+      "midia_titulo": "A Right",
+      "midia_fonte": "openverse"
+    },
+    {
+      "cena": 3,
+      "query": "A mudança não acontece quando você encontra a pessoa perfeita, mas quando você entende sua própria imperfeição reativa. Salve este vídeo para o momento em que a dúvida bater. Não para se consolar, mas para se lembrar: você tem o direito de não aceitar o que é familiar. A cura não é evitar a dor, é mudar a narrativa. Da próxima vez que sentir a tentação de voltar para o que é conhecido, pergunte-se",
+      "score": 0.8018,
+      "midia_path": "producao_pronta/clipes/m_7.jpg",
+      "midia_titulo": "And A Left",
+      "midia_fonte": "openverse"
+    }
+  ]
+}
