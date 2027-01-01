@@ -1,0 +1,41 @@
+{
+  "versao": 1,
+  "modelo": "intfloat/multilingual-e5-large",
+  "roteiro_len": 2346,
+  "total_cenas": 4,
+  "total_midias_candidatas": 22,
+  "escolhas": [
+    {
+      "cena": 0,
+      "query": "Você jurou diante do espelho que aquela seria a última vez. Enxugou as lágrimas, reconstruiu seus pedaços e prometeu nunca mais aceitar a sensação de ser invisível na vida de alguém. Mas o tempo passou, novos olhares surgiram e, sem perceber, o mesmo vazio se instalou no peito. As pessoas mudaram, os cenários são outros, mas o aperto na garganta é idêntico. A sensação sufocante de mendigar afeto v",
+      "score": 0.832,
+      "midia_path": "producao_pronta/clipes/m_16.jpg",
+      "midia_titulo": "My Left Eye",
+      "midia_fonte": "openverse"
+    },
+    {
+      "cena": 1,
+      "query": "A verdade incômoda é que o seu sistema nervoso busca o que é familiar, não o que é saudável. Quando você cresceu associando amor a esforço extremo, instabilidade ou validação condicional, a paz de uma relação equilibrada soa estranha para o seu inconsciente. Você não atrai o caos porque quer sofrer; você o atrai porque aprendeu a sobreviver dentro dele. A indisponibilidade do outro ativa em você u",
+      "score": 0.7982,
+      "midia_path": "producao_pronta/clipes/m_15.jpg",
+      "midia_titulo": "Eyes",
+      "midia_fonte": "openverse"
+    },
+    {
+      "cena": 2,
+      "query": "Pare um instante antes de descarregar toda a culpa nos seus ombros. Observe com frieza a distância devastadora entre o que você precisa e o que você tolera. Você precisa de escuta ativa, reciprocidade tangível, presença e segurança emocional profunda. No entanto, o que você aceita? Promessas vazias, silêncios punitivos, migalhas de atenção e o papel exaustivo de curador das feridas de quem nem seq",
+      "score": 0.8021,
+      "midia_path": "producao_pronta/clipes/m_14.jpg",
+      "midia_titulo": "eye of the Geoff",
+      "midia_fonte": "openverse"
+    },
+    {
+      "cena": 3,
+      "query": "Ninguém muda um padrão que não consegue enxergar com total honestidade. Amar não é sinônimo de autossacrifício, e estar junto nunca deveria custar a perda da sua própria dignidade. Se você continuar esperando que o outro perceba o seu valor enquanto você mesma aceita o descaso, nada vai se transformar. O próximo ciclo começa agora: feche as portas para a familiaridade tóxica e aprenda a suportar o",
+      "score": 0.8039,
+      "midia_path": "producao_pronta/clipes/m_11.jpg",
+      "midia_titulo": "macro eye looking mirror",
+      "midia_fonte": "pixabay-image"
+    }
+  ]
+}
