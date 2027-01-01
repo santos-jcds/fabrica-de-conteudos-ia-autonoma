@@ -1,0 +1,41 @@
+{
+  "versao": 1,
+  "modelo": "intfloat/multilingual-e5-large",
+  "roteiro_len": 2459,
+  "total_cenas": 4,
+  "total_midias_candidatas": 22,
+  "escolhas": [
+    {
+      "cena": 0,
+      "query": "Você prometeu para si mesmo que nunca mais aceitaria migalhas, que o último término seria o ponto final definitivo daquela angústia. Mas o tempo passa, rostos novos surgem, as conversas iniciais parecem promissoras e, de repente, você acorda exatamente no mesmo lugar emocional: ignorado, desvalorizado e implorando pelo básico. A sensação de impotência consome seu peito porque você jurou mudar a ro",
+      "score": 0.8399,
+      "midia_path": "producao_pronta/clipes/m_14.jpg",
+      "midia_titulo": "grey dreams",
+      "midia_fonte": "openverse"
+    },
+    {
+      "cena": 1,
+      "query": "Mudam as pessoas, mudam os cenários, mudam as histórias contadas no início, mas o vazio no final permanece rigorosamente idêntico. O cérebro humano não busca necessariamente o que nos faz felizes; ele busca aquilo que lhe é profundamente familiar. Se na sua trajetória você aprendeu que o amor precisa ser conquistado com esforço desmedido, validação escassa ou constante medo do abandono, qualquer r",
+      "score": 0.832,
+      "midia_path": "producao_pronta/clipes/m_16.jpg",
+      "midia_titulo": "Viet Barber",
+      "midia_fonte": "openverse"
+    },
+    {
+      "cena": 2,
+      "query": "Antes de mergulhar na autoculpa paralisante e acreditar que você nasceu com algum defeito de fabricação, pause. Observe com honestidade cirúrgica o abismo existente entre o que você diz precisar e aquilo que você efetivamente aceita na primeira semana de contato. Você quer respeito, reciprocidade e compromisso claro, mas tolera atrasos crônicos, respostas monossilábicas e desculpas esfarrapadas. O",
+      "score": 0.8171,
+      "midia_path": "producao_pronta/clipes/m_15.jpg",
+      "midia_titulo": "Absence",
+      "midia_fonte": "openverse"
+    },
+    {
+      "cena": 3,
+      "query": "Romper esse ciclo exige uma coragem desconfortável: a disposição de suportar a solidão temporária para não assinar contratos de humilhação afetiva prolongada. Da próxima vez que o familiar bater à sua porta disfarçado de borboletas no estômago, pergunte a si mesmo se isso é paz ou apenas o velho ciclo de ansiedade reativado. Salve este vídeo agora para rever sempre que sentir a tentação de recuar ",
+      "score": 0.7852,
+      "midia_path": "producao_pronta/clipes/m_10.mp4",
+      "midia_titulo": "melancholic mirror reflection",
+      "midia_fonte": "pixabay-video"
+    }
+  ]
+}
