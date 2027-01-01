@@ -1,0 +1,41 @@
+{
+  "versao": 1,
+  "modelo": "intfloat/multilingual-e5-large",
+  "roteiro_len": 2368,
+  "total_cenas": 4,
+  "total_midias_candidatas": 21,
+  "escolhas": [
+    {
+      "cena": 0,
+      "query": "Você jurou para si mesmo, com lágrimas nos olhos, que nunca mais passaria por aquilo. Prometeu que na próxima vez imponeria limites, que não aceitaria migalhas de afeto, que protegeria seu coração a todo custo. E, no entanto, aqui está você. Encarando exatamente o mesmo abismo, sentindo o mesmo aperto no peito, lidando com a mesma dor de não ser verdadeiramente visto ou valorizado. Mudam os rostos",
+      "score": 0.7891,
+      "midia_path": "producao_pronta/clipes/m_20.mp4",
+      "midia_titulo": "focused eyes looking in mirror with self reflection",
+      "midia_fonte": "pixabay-video"
+    },
+    {
+      "cena": 1,
+      "query": "A mente humana é programada para buscar o que conhece, não necessariamente o que lhe faz bem. Aquilo que é familiar, por mais doloroso que tenha sido no passado, mascara-se de conforto para o nosso cérebro. Se você cresceu em ambientes onde precisou lutar por atenção, onde o afeto era condicional ou onde suas necessidades foram sistematicamente ignoradas, o seu sistema nervoso aprendeu a normaliza",
+      "score": 0.7823,
+      "midia_path": "producao_pronta/clipes/m_21.mp4",
+      "midia_titulo": "focused eyes looking in mirror with self reflection",
+      "midia_fonte": "pixabay-video"
+    },
+    {
+      "cena": 2,
+      "query": "Antes de se culpar, de se chamar de fraco ou de decretar que o amor não foi feito para você, faça uma pausa radical. Olhe para o padrão, não para o sintoma. O problema nunca foi a sua capacidade de amar, mas sim o seu radar de tolerância. Pergunte-se com honestidade brutal: do que você realmente precisa em uma relação para se sentir seguro e valorizado? E, mais importante do que isso: o que você t",
+      "score": 0.7585,
+      "midia_path": "producao_pronta/clipes/m_19.mp4",
+      "midia_titulo": "focused eyes looking in mirror with self reflection",
+      "midia_fonte": "pixabay-video"
+    },
+    {
+      "cena": 3,
+      "query": "Quebrar esse ciclo exige coragem para tolerar o desconforto da solidão temporária e a rejeição daqueles que se beneficiavam da sua falta de limites. A partir de hoje, a sua métrica de escolha não deve ser o quanto o outro promete, mas o quanto as ações dele coincidem com a paz que você prometeu a si mesmo. Salve este vídeo agora mesmo. Quando a tentação de reabrir antigas portas surgir, releia sua",
+      "score": 0.7668,
+      "midia_path": "producao_pronta/clipes/m_2.mp4",
+      "midia_titulo": "lonely person looking through rainy window",
+      "midia_fonte": "pixabay-video"
+    }
+  ]
+}
