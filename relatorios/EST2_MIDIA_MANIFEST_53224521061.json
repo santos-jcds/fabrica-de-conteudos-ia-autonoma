@@ -1,0 +1,41 @@
+{
+  "versao": 1,
+  "modelo": "intfloat/multilingual-e5-large",
+  "roteiro_len": 2319,
+  "total_cenas": 4,
+  "total_midias_candidatas": 20,
+  "escolhas": [
+    {
+      "cena": 0,
+      "query": "Você fez a promessa mais solene da sua vida. Jurou que aquele ciclo de dor, de ciúmes doentios e de silêncio frio não voltaria. Jurou que aprenderia com as cicatrizes. Mas aí, a porta bateu de novo. E a sensação de déjà vu é mais aterrorizante do que a dor inicial. Você olha para o rosto que talvez seja diferente, mas a alma da situação é idêntica. E o primeiro pensamento que invade sua mente não ",
+      "score": 0.8352,
+      "midia_path": "producao_pronta/clipes/m_19.jpg",
+      "midia_titulo": "Verrà la morte e avrà i tuoi occhi",
+      "midia_fonte": "openverse"
+    },
+    {
+      "cena": 1,
+      "query": "Mudam as pessoas. Mudam os cenários. O nome do parceiro muda, a cidade muda, até o tom da voz pode ser diferente. Mas a sensação de não ser suficiente, de ter que se encolher para caber no espaço que te deram, permanece. Isso não é azar. Isso não é destino. É um padrão. Quando repetimos o mesmo erro, o cérebro está tentando resolver um problema antigo, não criar um novo. Você não está escolhendo e",
+      "score": 0.8053,
+      "midia_path": "producao_pronta/clipes/m_18.jpg",
+      "midia_titulo": "They still bring a tear to my eye!",
+      "midia_fonte": "openverse"
+    },
+    {
+      "cena": 2,
+      "query": "Antes de se culpar por não ter \"cortado\" o laço mais rápido, pare. Respire. A culpa é um combustível inútil; ela apenas mantém o motor do ciclo girando. A pergunta que muda tudo não é \"o que ele fez de errado?\", mas sim \"o que eu precisei que ele fizesse para eu me sentir vivo?\". E a segunda, mais difícil: \"o que eu aceitei que me feriu, para não ter que lidar com a solidão?\". Não se trata de ser ",
+      "score": 0.7969,
+      "midia_path": "producao_pronta/clipes/m_20.jpg",
+      "midia_titulo": "Amaterasu and Susano-O",
+      "midia_fonte": "openverse"
+    },
+    {
+      "cena": 3,
+      "query": "Salve este vídeo. Não para guardar como um lembrete de fracasso, mas como um ponto de virada. A próxima vez que a sensação de desvalorização bater, não reaja no automático. Observe. Pergunte-se com calma: \"O que eu estou aceitando agora?\". A mudança não vem de trocar de alvo, mas de trocar de lente. Você não está quebrado. Você está apenas esperando para ser visto de verdade. E isso começa com voc",
+      "score": 0.7676,
+      "midia_path": "producao_pronta/clipes/m_14.mp4",
+      "midia_titulo": "close up eyes crying",
+      "midia_fonte": "pixabay-video"
+    }
+  ]
+}
