@@ -1,0 +1,41 @@
+{
+  "versao": 1,
+  "modelo": "intfloat/multilingual-e5-large",
+  "roteiro_len": 190,
+  "total_cenas": 4,
+  "total_midias_candidatas": 21,
+  "escolhas": [
+    {
+      "cena": 0,
+      "query": "Capitulo 1: Falha na geracao profunda pela IA.",
+      "score": 0.822,
+      "midia_path": "producao_pronta/clipes/m_10.jpg",
+      "midia_titulo": "1132912601",
+      "midia_fonte": "nasa"
+    },
+    {
+      "cena": 1,
+      "query": "Capitulo 2: Falha na geracao profunda pela IA.",
+      "score": 0.8084,
+      "midia_path": "producao_pronta/clipes/m_21.jpg",
+      "midia_titulo": "KSC-2014-4033",
+      "midia_fonte": "nasa"
+    },
+    {
+      "cena": 2,
+      "query": "Capitulo 3: Falha na geracao profunda pela IA.",
+      "score": 0.798,
+      "midia_path": "producao_pronta/clipes/m_7.jpg",
+      "midia_titulo": "Abstract Backgrounds",
+      "midia_fonte": "openverse"
+    },
+    {
+      "cena": 3,
+      "query": "Capitulo 4: Falha na geracao profunda pela IA.",
+      "score": 0.7986,
+      "midia_path": "producao_pronta/clipes/m_8.jpg",
+      "midia_titulo": "Abstract Backgrounds",
+      "midia_fonte": "openverse"
+    }
+  ]
+}
