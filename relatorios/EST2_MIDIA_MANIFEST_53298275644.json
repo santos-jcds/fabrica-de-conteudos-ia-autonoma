@@ -1,0 +1,41 @@
+{
+  "versao": 1,
+  "modelo": "intfloat/multilingual-e5-large",
+  "roteiro_len": 2830,
+  "total_cenas": 4,
+  "total_midias_candidatas": 21,
+  "escolhas": [
+    {
+      "cena": 0,
+      "query": "Você fez uma promessa solene a si mesmo. Jurou que nunca mais viveria essa dor, que nunca mais se deixaria levar por essa confusão. Mas aí, aconteceu de novo. O coração acelera, a mente brinca de novo, e a sensação de não ser valorizado volta como uma sombra familiar. Não se culpe imediatamente. Culpa é um luxo que você não pode pagar quando está exausto. O que está acontecendo não é fraqueza, é b",
+      "score": 0.8227,
+      "midia_path": "producao_pronta/clipes/m_8.jpg",
+      "midia_titulo": "Day 26: I'm Not Alright",
+      "midia_fonte": "openverse"
+    },
+    {
+      "cena": 1,
+      "query": "Mudam as pessoas. Mudam as histórias. Os nomes são diferentes, os cenários variam, mas a melodia da rejeição parece a mesma. E isso assusta. Você se pergunta: \"O que há em mim que atrai isso?\" A resposta não é que você atrai, mas que você reconhece. Às vezes, o que é familiar influencia nossas escolhas de forma silenciosa e poderosa. A psicologia chama isso de repetição compulsiva. Não é maldição,",
+      "score": 0.7906,
+      "midia_path": "producao_pronta/clipes/m_7.jpg",
+      "midia_titulo": "closeup woman crying tears",
+      "midia_fonte": "openverse"
+    },
+    {
+      "cena": 2,
+      "query": "Antes de se culpar, pare. Observe com calma. Do que você realmente precisa numa relação? Segurança? Validação? Ser escolhido? E o que você costuma aceitar em troca? Muitas vezes, aceitamos a instabilidade porque ela vem acompanhada de picos de dopamina, de momentos intensos que iludem a carência. Você aceita o pouco porque o pouco é o que você já sabe como lidar. A pergunta que muda tudo é: \"Estou",
+      "score": 0.763,
+      "midia_path": "producao_pronta/clipes/m_16.jpg",
+      "midia_titulo": "The Angels of the North - Sept 2014 - Well What Would You Do?",
+      "midia_fonte": "openverse"
+    },
+    {
+      "cena": 3,
+      "query": "Salve este vídeo. Não como um lembrete de dor, mas como um marco de consciência. Responda para si mesmo, com calma: \"O que eu preciso?\" E \"O que eu aceito?\" A resposta honesta é o primeiro passo para quebrar o ciclo. Você não precisa mudar de vida da noite para o dia, mas precisa mudar de perspectiva. A próxima vez que a sensação de não ser valorizado bater, lembre-se: isso é familiar, mas não é s",
+      "score": 0.7687,
+      "midia_path": "producao_pronta/clipes/m_9.jpg",
+      "midia_titulo": "The painter's wife",
+      "midia_fonte": "openverse"
+    }
+  ]
+}
